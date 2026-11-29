@@ -27,10 +27,19 @@ artist_creation_query = """
     );
 """
 
+artist_popularity_creation_query = """
+    CREATE TABLE IF NOT EXISTS ARTIST_POP (
+        Name TEXT NOT NULL,
+        Plays TEXT NOT NULL,
+        Listeners TEXT NOT NULL
+    );
+"""
+
 # Execute the table creation query
 cursor.execute(track_creation_query)
 cursor.execute(album_creation_query)
 cursor.execute(artist_creation_query)
+cursor.execute(artist_popularity_creation_query)
 
 # Confirm that the table has been created
 print("Tables ready")
