@@ -14,11 +14,11 @@ def pop_weight(listeners, lowest, highest):
 '''
 DOCSTRING!!
 '''
-def get_top_tags(tags,  lowest_popularity=None, highest_popularity=None, weight=1.0, listeners=None):
+def get_top_tags(tags,  lowest_popularity=GLOBAL_MIN_LISTENERS, highest_popularity=GLOBAL_MAX_LISTENERS, weight=1.0, listeners=None):
     unique_tags_by_count = {}
 
     for i, row in enumerate(tags):
-        w = weight * (pop_weight(listeners[i], GLOBAL_MIN_LISTENERS, GLOBAL_MAX_LISTENERS) if listeners is not None else 1)
+        w = weight * (pop_weight(listeners[i], lowest_popularity, highest_popularity) if listeners is not None else 1)
         for pair in row:
             tagname = pair["name"]
             tagcount = pair["count"]
