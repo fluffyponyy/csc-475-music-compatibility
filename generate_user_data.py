@@ -13,6 +13,9 @@ load_dotenv()
 API_KEY = os.getenv('KEY')
 USER_AGENT = os.getenv('USERNAME')
 
+# number of seconds between api calls
+RATE_LIMIT = 0.2
+
 '''
 DOCSTRING!!
 '''
@@ -42,6 +45,24 @@ def lastfm_get(payload):
     response = requests.get(url, headers=headers, params=payload)
     return response
 
+def lastfm_tag_request(tag_type, method, item):
+    params = {
+        'method': f'{tag_type}.{method}',
+        'artist': item["artist"],
+        'user': USER_AGENT
+    }
+    if tag_type != "artist": params[tag_type] = item[tag_type]
+    r = lastfm_get(params)
+    time.sleep(RATE_LIMIT)
+
+    j = r.json()
+    # last.fm sends errors back as {"error": <code>, "message": "..."}
+    if "error" in j:
+        print(f"ERROR: {tag_type} request failed ({j['message']}) on album {item["album"]}  by {item["artist"]}; skipping track {item["track"]} entirely")
+        return None
+
+    return j
+
 def create_both_dataframes(user_a, user_b, start, end):
     # get usera track file
     username_a_tracks= pd.read_csv(f'users/{user_a}.csv')
@@ -64,90 +85,98 @@ def create_both_dataframes(user_a, user_b, start, end):
 '''
 DOCSTRING!!
 '''
-def get_popularity_info(artist):
-    # TODO same as run_tags_query / got_tags
-    # artist.getInfo - > listeners, plays
-    r = lastfm_get({
-        'method': 'artist.getInfo',
-        'user': USER_AGENT,
-        'artist': artist
-    })
-    time.sleep(RATE_LIMIT)
-
-    # need to check if there is an error in the json first
-
-    if "message" in r.json():
-        print(f"{r.json()["message"]}")
-        if "failed" in r.json()["message"]:
-            print(f"failed on artist {artist}")
-            return -1, -1
-
-    playcount = r.json()['artist']['stats']['playcount']
-    listeners = r.json()['artist']['stats']['listeners']
-
-    return playcount, listeners
+def parse_tags(j):
+    tag_list = j['toptags']['tag']
+    return (str(tag_list),) if len(tag_list) > 0 else None
 
 '''
 DOCSTRING!!
 '''
-def run_tags_query(item):
-    # TODO
-    query = {
-        'method': 'track.getTopTags',
-        'artist': item["artist"],
-        'user': USER_AGENT
-    }
-    r = lastfm_get()
-    time.sleep(RATE_LIMIT)
+def parse_pop(j):
+    stats = j['artist']['stats']
+    return (stats['playcount'], stats['listeners'])
+
+# per-tag_type differences: table queries, insert sql, which item keys identify the row,
+# which last.fm api prefix + method to call, how to pull the values out of the json, data column
+TAG_INFO = {
+    "track": {
+        "select": "select * from TRACK where Name=? and AlbumName=? and ArtistName=?",
+        "insert": "insert into TRACK (Name, AlbumName, ArtistName, Tags) VALUES (?, ?, ?, ?)",
+        "keys": ["track", "album", "artist"],
+        "api": "track",
+        "method": "getTopTags",
+        "parse": parse_tags,
+        "col": 3,
+    },
+    "album": {
+        "select": "select * from ALBUM where Name=? and ArtistName=?",
+        "insert": "insert into ALBUM (Name, ArtistName, Tags) VALUES (?, ?, ?)",
+        "keys": ["album", "artist"],
+        "api": "album",
+        "method": "getTopTags",
+        "parse": parse_tags,
+        "col": 2,
+    },
+    "artist": {
+        "select": "select * from ARTIST where Name=?",
+        "insert": "insert into ARTIST (Name, Tags) VALUES (?, ?)",
+        "keys": ["artist"],
+        "api": "artist",
+        "method": "getTopTags",
+        "parse": parse_tags,
+        "col": 1,
+    },
+    "pop": {
+        "select": "select * from ARTIST_POP where Name=?",
+        "insert": "insert into ARTIST_POP (Name, Plays, Listeners) VALUES (?, ?, ?)",
+        "keys": ["artist"],
+        "api": "artist",
+        "method": "getInfo",
+        "parse": parse_pop,
+        "col": 1,
+    },
+}
 
 '''
 DOCSTRING!!
 '''
-def got_tags(tag_type, item):
-    # TODO
-    cursor.execute("select * from TRACK where Name=? and AlbumName=? and ArtistName=?", (item["track"],item["album"],item["artist"],))
-    foundTrack = cursor.fetchall()
+def got_tags(tag_type, item, cursor, sqliteConnection):
+    info = TAG_INFO[tag_type]
+    gotTags = False
 
-    if not foundTrack:
-        #print("did not find track!")
-        r = lastfm_get({
-            'method': 'track.getTopTags',
-            'artist': item["artist"],
-            'track': item["track"],
-            'user': USER_AGENT
-        })
-        time.sleep(RATE_LIMIT)
+    ids = [item[key] for key in info["keys"]]
+    cursor.execute(info["select"], tuple(ids))
+    found = cursor.fetchall()
 
-        if "message" in r.json() and r.json()['message'] ==  "Track not found": 
-            print(f"did not find track on album {item["album"]}  by {item["artist"]}; skipping track {item["track"]} entirely")
-            return None
+    if not found:
+        j = lastfm_tag_request(info["api"], info["method"], item)
+        if j is None: return None
 
-        tag_list = r.json()['toptags']['tag']
+        values = info["parse"](j)
 
-        # jprint(tag_list)
-
-        hasTags = len(tag_list) > 0
+        hasTags = values is not None
 
         if hasTags:
-            sql = "insert into TRACK (Name, AlbumName, ArtistName, Tags) VALUES (?, ?, ?, ?)"
-            cursor.execute(sql, (item["track"], item["album"], item["artist"], str(tag_list)))
+            cursor.execute(info["insert"], (*ids, *values))
             sqliteConnection.commit()
-            foundTrack = (item["track"], item["album"], item["artist"], str(tag_list))
-            gotTrackTags = True
+            found = [(*ids, *values)]
+            gotTags = True
         else:
             if (item["album"] != item["album"]): item["album"] = "na"
-            sql = "insert into TRACK (Name, AlbumName, ArtistName, Tags) VALUES (?, ?, ?, ?)"
-            cursor.execute(sql, (item["track"], item["album"], item["artist"], "na"))
+            ids = [item[key] for key in info["keys"]]
+            cursor.execute(info["insert"], (*ids, "na"))
             sqliteConnection.commit()
-            
-    elif foundTrack[0][3] == "na":
-        #print("track has already been searched in a previous iteration and has no tags. skippin.")
-        gotTrackTags = False #do not change val
+
+    elif found[0][info["col"]] == "na":
+        #print("already searched in a previous iteration and has no tags. skippin.")
+        gotTags = False #do not change val
 
     else:
-        #print("found track in database! here are its tags")
-        # print(foundTrack[0][3])
-        gotTrackTags = True
+        #print("found in database! here are its tags")
+        # print(found[0][info["col"]])
+        gotTags = True
+
+    return found, gotTags
 
 '''
 DOCSTRING!!
@@ -167,165 +196,31 @@ def create_user_dataframe(user_tracks, user_dataframe, user, DATE_START, DATE_EN
         gotAlbumTags = False
 
         if(type(item["timestamp"]) is not str):
-            # print(f"this item is wrong: {item}")
+            print(f"ERROR this item is wrong: {item}")
             continue
 
-        
-        # print(item["timestamp"])
-
         if convert_2_date(item["timestamp"]) > DATE_START and convert_2_date(item["timestamp"]) < DATE_END:
-            cursor.execute("select * from TRACK where Name=? and AlbumName=? and ArtistName=?", (item["track"],item["album"],item["artist"],))
-            foundTrack = cursor.fetchall()
-
-            if not foundTrack:
-                #print("did not find track!")
-                r = lastfm_get({
-                    'method': 'track.getTopTags',
-                    'artist': item["artist"],
-                    'track': item["track"],
-                    'user': USER_AGENT
-                })
-                time.sleep(RATE_LIMIT)
-
-                if "message" in r.json() and r.json()['message'] ==  "Track not found": 
-                    print(f"did not find track on album {item["album"]}  by {item["artist"]}; skipping track {item["track"]} entirely")
-                    continue
-
-                tag_list = r.json()['toptags']['tag']
-
-                # jprint(tag_list)
-
-                hasTags = len(tag_list) > 0
-
-                if hasTags:
-                    sql = "insert into TRACK (Name, AlbumName, ArtistName, Tags) VALUES (?, ?, ?, ?)"
-                    cursor.execute(sql, (item["track"], item["album"], item["artist"], str(tag_list)))
-                    sqliteConnection.commit()
-                    foundTrack = (item["track"], item["album"], item["artist"], str(tag_list))
-                    gotTrackTags = True
-                else:
-                    if (item["album"] != item["album"]): item["album"] = "na"
-                    sql = "insert into TRACK (Name, AlbumName, ArtistName, Tags) VALUES (?, ?, ?, ?)"
-                    cursor.execute(sql, (item["track"], item["album"], item["artist"], "na"))
-                    sqliteConnection.commit()
-                    
-            elif foundTrack[0][3] == "na":
-                #print("track has already been searched in a previous iteration and has no tags. skippin.")
-                gotTrackTags = False #do not change val
-
-            else:
-                #print("found track in database! here are its tags")
-                # print(foundTrack[0][3])
-                gotTrackTags = True
+            result = got_tags("track", item, cursor, sqliteConnection)
+            if result is None: continue
+            foundTrack, gotTrackTags = result
 
             # look for album tags in 100% of cases
-            cursor.execute("select * from ALBUM where Name=? and ArtistName=?", (item["album"],item["artist"],)) 
-            foundAlbum = cursor.fetchall()
-
-            if not foundAlbum:
-                # print("did not find album!")
-                r = lastfm_get({
-                    'method': 'album.getTopTags',
-                    'artist': item["artist"],
-                    'album': item["album"],
-                    'user': USER_AGENT
-                })
-                time.sleep(RATE_LIMIT)
-                if "message" in r.json() and r.json()['message'] ==  "Album not found": 
-                    print(f"did not find album {item["album"]}  by {item["artist"]}; skipping track {item["track"]} entirely")
-                    continue
-                tag_list = r.json()['toptags']['tag']
-                
-                # jprint(tag_list)
-
-                hasTags = len(tag_list) > 0
-
-                if hasTags:
-                    sql = "insert into ALBUM (Name, ArtistName, Tags) VALUES (?, ?, ?)"
-                    cursor.execute(sql, (item["album"], item["artist"], str(tag_list)))
-                    sqliteConnection.commit()
-                    foundAlbum = (item["track"], item["album"], item["artist"], str(tag_list))
-                    gotAlbumTags = True
-                else:
-                    sql = "insert into ALBUM (Name, ArtistName, Tags) VALUES (?, ?, ?)"
-                    cursor.execute(sql, (item["album"], item["artist"], "na"))
-                    sqliteConnection.commit()
-
-            elif foundAlbum[0][2] == "na":
-                # print("album has already been searched in a previous iteration and has no tags. skippin.")
-                gotAlbumTags = False # do not change
-
-            else:
-                # print("found album in database! tags:")
-                # print(foundAlbum[0][2])
-                gotAlbumTags = True
+            result = got_tags("album", item, cursor, sqliteConnection)
+            if result is None: continue
+            foundAlbum, gotAlbumTags = result
 
             # look for artist tags in 100% of cases
-            cursor.execute("select * from ARTIST where Name=?", (item["artist"],))
-            foundArtist = cursor.fetchall()
-            
-            if not foundArtist:
-                # print("did not find artist!")
-                r = lastfm_get({
-                    'method': 'artist.getTopTags',
-                    'artist': item["artist"],
-                    'user': USER_AGENT
-                })
-                
-                time.sleep(RATE_LIMIT)
-                # jprint(r.json())
-                # print(item["artist"])
+            result = got_tags("artist", item, cursor, sqliteConnection)
+            if result is None: continue
+            foundArtist, gotArtistTags = result
 
-                if "message" in r.json() and "could not be found" in r.json()['message']: 
-                    print(f"did not find album {item["album"]}  by {item["artist"]}; skipping track {item["track"]} entirely")
-                    continue
-                
-                tag_list = r.json()['toptags']['tag']
-                
-                # jprint(tag_list)
-
-                hasTags = len(tag_list) > 0
-
-                if hasTags:
-                    sql = "insert into ARTIST (Name, Tags) VALUES (?, ?)"
-                    cursor.execute(sql, (item["artist"], str(tag_list)))
-                    sqliteConnection.commit()
-                    foundArtist = (item["track"], item["album"], item["artist"], str(tag_list))
-                    gotArtistTags = True
-                else:
-                    sql = "insert into ARTIST (Name, Tags) VALUES (?, ?)"
-                    cursor.execute(sql, (item["artist"], "na"))
-                    sqliteConnection.commit()
-            
-                # once we found an artist with tags successfully, get its population info
-
-            elif foundArtist[0][1] == "na":
-                # print("artist has already been searched in a previous iteration and has no tags. skippin.")
-                gotTrackTags = False
-
-            else: 
-                # print("found artist in database! tags:")
-                # print(foundArtist[0][1])
-                gotArtistTags = True
-
-            # look for already-saved artist tags:
-            cursor.execute("select * from ARTIST_POP where Name=?", (item["artist"],))
-            foundArtistPop = cursor.fetchall()
-            
-            if not foundArtistPop:
-                # run query
-                playcount, listeners = get_popularity_info(item["artist"])
-
-                # add them to the popularity database
-                sql = "insert into ARTIST_POP (Name, Plays, Listeners) VALUES (?, ?, ?)"
-                cursor.execute(sql, (item["artist"], playcount, listeners))
-                sqliteConnection.commit()
-
-                foundArtistPop = [playcount, listeners]
-            else: foundArtistPop = foundArtistPop[0][1:]
+            # look for already-saved artist popularity:
+            result = got_tags("pop", item, cursor, sqliteConnection)
+            if result is None: continue
+            foundArtistPop, _ = result
+            foundArtistPop = foundArtistPop[0][1:]
         
             if gotArtistTags or gotAlbumTags or gotTrackTags:
-                #print(f"NO tags found for track {item["track"]} on album {item["album"]} by {item["artist"]}; not adding anything to DF")
                 # if first time in dataframe
 
                 mask = (
