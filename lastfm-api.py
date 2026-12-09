@@ -15,12 +15,12 @@ USERNAME_B = "devanasson"
 # date_end_str = "27 Oct 2026, 23:59"
 
 DATE_START_STR = "1 Mar 2025, 00:00"
-DATE_END_STR = "30 Apr 2025, 23:59"
+DATE_END_STR = "1 Apr 2025, 23:59"
 
 CUMULATIVE = False # if set to true: each checkpoint's score will include the data from the previous checkpoint as well
 FREQUENCY = "weekly" # options: monthly, weekly, daily
 
-user_a_df, user_b_df = create_both_dataframes(USERNAME_A, USERNAME_B, DATE_START_STR, DATE_END_STR)
+user_a_df, user_b_df = create_both_dataframes(USERNAME_A, USERNAME_B, convert_2_date(DATE_START_STR), convert_2_date(DATE_END_STR))
 
 
 # ---------- config ----------
@@ -74,6 +74,7 @@ def build_tag_dict(df, tags, weights=None, popularity=None):
 
 # ---------- run ----------
 all_results = []
+end_dates = []
 if FREQUENCY == "weekly":
     week_constant = datetime.timedelta(7)
     prev_date = convert_2_date(DATE_START_STR)
@@ -82,9 +83,10 @@ if FREQUENCY == "weekly":
     current_date = prev_date + week_constant
     while prev_date < convert_2_date(DATE_END_STR):
         user_a_df, user_b_df = create_both_dataframes(USERNAME_A, USERNAME_B, prev_date, current_date)
+        end_dates.append(current_date)
         prev_date = current_date
         current_date = current_date + week_constant
-        if (current_date - convert_2_date(DATE_END_STR)) > 0 and (current_date - convert_2_date(DATE_END_STR)) < 7:
+        if (current_date - convert_2_date(DATE_END_STR)) > datetime.timedelta(0) and (current_date - convert_2_date(DATE_END_STR)) < week_constant:
             current_date = convert_2_date(DATE_END_STR)
 
         a_top = filter_tracks(user_a_df)
@@ -109,18 +111,20 @@ if FREQUENCY == "weekly":
 
             print(name)
             results[name] = print_compatibility_and_top_tags(a_dict, b_dict)
-            all_results.append(results)
+        all_results.append(results)
 
 # Create a line plot
 # x = date checkpoints
 # y = caculated 
 # seperate lines: different types of compatibility measuring methods
-plt.plot(0, (results["unweighted"], results["weighted"], results["weighted, with popularity"]), label='compatibility', color='blue', linestyle='--')
+for name in METHODS:
+    plt.plot(end_dates, [r[name] for r in all_results], label=name, linestyle='--', marker='o')
 plt.title('Compatibility Over Time - ' + USERNAME_A + " and " + USERNAME_B)
-plt.xlabel('time')
+plt.xlabel('week ending')
 plt.ylabel('compatibility score')
 plt.legend()
 plt.grid(True)
+plt.gcf().autofmt_xdate()   # tilts the date labels so they don't overlap
 plt.show()
 
 
