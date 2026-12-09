@@ -1,9 +1,10 @@
 # my files
-from generate_user_data import create_both_dataframes
+from generate_user_data import create_both_dataframes, convert_2_date
 from cleaning import clean_tags
 from process_data import print_compatibility_and_top_tags, get_top_tags, get_top_percentile
 
 import matplotlib.pyplot as plt
+import datetime
 
 USERNAME_A = "fluffyponyy"
 USERNAME_B = "devanasson"
@@ -13,8 +14,8 @@ USERNAME_B = "devanasson"
 # time duration to compare both users to
 # date_end_str = "27 Oct 2026, 23:59"
 
-DATE_START_STR = "1 Oct 2024, 00:00"
-DATE_END_STR = "30 Dec 2024, 23:59"
+DATE_START_STR = "1 Mar 2025, 00:00"
+DATE_END_STR = "30 Apr 2025, 23:59"
 
 CUMULATIVE = False # if set to true: each checkpoint's score will include the data from the previous checkpoint as well
 FREQUENCY = "weekly" # options: monthly, weekly, daily
@@ -72,30 +73,43 @@ def build_tag_dict(df, tags, weights=None, popularity=None):
 
 
 # ---------- run ----------
-user_a_df, user_b_df = create_both_dataframes(USERNAME_A, USERNAME_B, DATE_START_STR, DATE_END_STR)
+all_results = []
+if FREQUENCY == "weekly":
+    week_constant = datetime.timedelta(7)
+    prev_date = convert_2_date(DATE_START_STR)
+    if convert_2_date(DATE_END_STR) - prev_date < week_constant:
+        raise ValueError("weekly frequency needs a date range of at least 7 days")
+    current_date = prev_date + week_constant
+    while prev_date < convert_2_date(DATE_END_STR):
+        user_a_df, user_b_df = create_both_dataframes(USERNAME_A, USERNAME_B, prev_date, current_date)
+        prev_date = current_date
+        current_date = current_date + week_constant
+        if (current_date - convert_2_date(DATE_END_STR)) > 0 and (current_date - convert_2_date(DATE_END_STR)) < 7:
+            current_date = convert_2_date(DATE_END_STR)
 
-a_top = filter_tracks(user_a_df)
-b_top = filter_tracks(user_b_df)
+        a_top = filter_tracks(user_a_df)
+        b_top = filter_tracks(user_b_df)
 
-a_tags = get_user_tags(a_top)
-b_tags = get_user_tags(b_top)
+        a_tags = get_user_tags(a_top)
+        b_tags = get_user_tags(b_top)
 
-# lowest / highest listeners between BOTH users' artists
-lowest  = min(a_top['artist_listeners'].min(), b_top['artist_listeners'].min())
-highest = max(a_top['artist_listeners'].max(), b_top['artist_listeners'].max())
+        # lowest / highest listeners between BOTH users' artists
+        lowest  = min(a_top['artist_listeners'].min(), b_top['artist_listeners'].min())
+        highest = max(a_top['artist_listeners'].max(), b_top['artist_listeners'].max())
 
-results = {}
-for name, m in METHODS.items():
-    pop = (lowest, highest) if m["popularity"] else None
-    a_dict = build_tag_dict(a_top, a_tags, m["weights"], pop)
-    b_dict = build_tag_dict(b_top, b_tags, m["weights"], pop)
+        results = {}
+        for name, m in METHODS.items():
+            pop = (lowest, highest) if m["popularity"] else None
+            a_dict = build_tag_dict(a_top, a_tags, m["weights"], pop)
+            b_dict = build_tag_dict(b_top, b_tags, m["weights"], pop)
 
-    if SHOW_DICTS:
-        print(f"user A: {a_dict}")
-        print(f"user B: {b_dict}")
+            if SHOW_DICTS:
+                print(f"user A: {a_dict}")
+                print(f"user B: {b_dict}")
 
-    print(name)
-    results[name] = print_compatibility_and_top_tags(a_dict, b_dict)
+            print(name)
+            results[name] = print_compatibility_and_top_tags(a_dict, b_dict)
+            all_results.append(results)
 
 # Create a line plot
 # x = date checkpoints
