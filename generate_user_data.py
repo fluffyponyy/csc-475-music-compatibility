@@ -1,4 +1,4 @@
-import datetime
+from datetime import datetime
 import requests
 import pandas as pd
 import time
@@ -77,10 +77,10 @@ def create_both_dataframes(user_a, user_b, start, end):
     user_b_tracks_with_counter = pd.DataFrame(columns=['artist', 'album', 'track', 'timestamps', 'playcount', 'artist_tags', 'album_tags', 'track_tags', 'artist_playcount', 'artist_listeners'])
 
     
-    user_a_df = create_user_dataframe(username_a_tracks, user_a_tracks_with_counter, user_a, start)
-    user_b_df = create_user_dataframe(username_b_tracks, user_b_tracks_with_counter, user_b, end)
+    create_user_dataframe(username_a_tracks, user_a_tracks_with_counter, user_a, start, end)
+    create_user_dataframe(username_b_tracks, user_b_tracks_with_counter, user_b, start, end)
 
-    return user_a_df, user_b_df
+    return user_a_tracks_with_counter, user_b_tracks_with_counter
 
 '''
 DOCSTRING!!
@@ -182,9 +182,6 @@ def got_tags(tag_type, item, cursor, sqliteConnection):
 DOCSTRING!!
 '''
 def create_user_dataframe(user_tracks, user_dataframe, user, DATE_START, DATE_END):
-
-    DATE_START = convert_2_date(DATE_START)
-    DATE_END = convert_2_date(DATE_END)
 
     # connect to sqlite3 database
     sqliteConnection = sqlite3.connect('lastfm-tags.db')

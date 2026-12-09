@@ -34,7 +34,6 @@ def get_top_tags(tags,  lowest_popularity=GLOBAL_MIN_LISTENERS, highest_populari
 DOCSTRING!!
 '''
 def get_top_percentile(df,percent):
-
     start = 0
     end = int(len(df)*percent)
 
