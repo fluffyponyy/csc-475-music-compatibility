@@ -1,18 +1,14 @@
 # my files
 from generate_user_data import create_both_dataframes
 from cleaning import clean_tags
-from process_data import print_compatibility_and_top_tags
+from process_data import print_compatibility_and_top_tags, get_top_tags, get_top_percentile
 
-import numpy as np
 import matplotlib.pyplot as plt
 
 USERNAME_A = "fluffyponyy"
 USERNAME_B = "devanasson"
 
 # CSV files from https://benjaminbenben.com/lastfm-to-csv/
-
-# number of seconds between api calls
-RATE_LIMIT = 0.2
 
 # time duration to compare both users to
 # date_end_str = "27 Oct 2026, 23:59"
@@ -23,168 +19,95 @@ DATE_END_STR = "30 Dec 2024, 23:59"
 CUMULATIVE = False # if set to true: each checkpoint's score will include the data from the previous checkpoint as well
 FREQUENCY = "weekly" # options: monthly, weekly, daily
 
-create_both_dataframes(USERNAME_A, USERNAME_B, DATE_START_STR, DATE_END_STR)
+user_a_df, user_b_df = create_both_dataframes(USERNAME_A, USERNAME_B, DATE_START_STR, DATE_END_STR)
 
 
-print(f" -------- TOP TRACKS - PLAYCOUNT > 1 -------")
-a_playcount = user_a_tracks_with_counter[user_a_tracks_with_counter['playcount'] > 2]
-a_playcount.sort_values("playcount", ascending=False, inplace=True)
-# print(a_playcount[['track', 'artist', 'playcount']])
+# ---------- config ----------
+# the 2 "top tracks" techniques from your comments, add more by adding a lambda
+FILTERS = {
+    "playcount": lambda df: df[df['playcount'] > 2],
+    "top_25pct": lambda df: get_top_percentile(df, 0.25),
+}
+TRACK_FILTER = "playcount"
 
-a_album_tags = clean_tags(a_playcount, "album_tags")
-a_track_tags = clean_tags(a_playcount, "track_tags")
-a_artist_tags = clean_tags(a_playcount, "artist_tags")
+TAG_TYPES = ["album", "track", "artist"]
+TYPE_WEIGHTS = {"artist": 1.0, "album": 0.5, "track": 0.15}
 
-# Weight artist, track, and album equally
-sum_of_tags_a = a_album_tags+a_track_tags+a_artist_tags
-print(sum_of_tags_a)
-#for unweighted
-a_dict = get_top_tags(sum_of_tags_a)
-
-#for weighted
-a_dict_top_album = get_top_tags(a_album_tags, weight=0.5)
-a_dict_top_artist = get_top_tags(a_artist_tags)
-a_dict_top_tracks = get_top_tags(a_track_tags, weight=0.15)
-
-combined = {}
-for d in (a_dict_top_artist, a_dict_top_album, a_dict_top_tracks):
-    for tag, v in d.items():
-        combined[tag] = combined.get(tag, 0) + v
-
-a_dict_weighted = dict(sorted(combined.items(), key=lambda kv: kv[1], reverse=True))
-
-print("FINAL dict for user A: ----------------------------------")
-print(a_dict)
-print("---------------------------------------")
-b_playcount = user_b_tracks_with_counter[user_b_tracks_with_counter['playcount'] > 2]
-b_playcount.sort_values("playcount", ascending=False, inplace=True)
-# print(b_playcount[['track', 'artist', 'playcount']])
-
-b_album_tags = clean_tags(b_playcount, "album_tags")
-b_track_tags = clean_tags(b_playcount, "track_tags")
-b_artist_tags = clean_tags(b_playcount, "artist_tags")
-
-# Weight artist, track, and album equally
-sum_of_tags_b = b_album_tags+b_track_tags+b_artist_tags
-print(sum_of_tags_b)
-b_dict = get_top_tags(sum_of_tags_b)
-
-#for weighted
-b_dict_top_album = get_top_tags(b_album_tags, weight=0.5)     
-b_dict_top_artist = get_top_tags(b_artist_tags)
-b_dict_top_tracks = get_top_tags(b_track_tags, weight=0.15)   
-
-combined = {}                                                  
-for d in (b_dict_top_artist, b_dict_top_album, b_dict_top_tracks):  
-    for tag, v in d.items():                                   
-        combined[tag] = combined.get(tag, 0) + v              
-
-b_dict_weighted = dict(sorted(combined.items(), key=lambda kv: kv[1], reverse=True))  # already there
-
-print("FINAL dict for user B: ----------------------------------")
-print(b_dict)
-
-print("normalized dicts")
-print(a_dict_weighted)
-print(b_dict_weighted)
-
-# Adding popularity weighting:
-
-# lowest amount of listeners between BOTH user's artists
-least_popular_a_artist = a_playcount['artist_listeners'].min()
-least_popular_b_artist = b_playcount['artist_listeners'].min()
-lowest = min(least_popular_a_artist, least_popular_b_artist)
-# highest amount of listeners between BOTH user's artists
-most_popular_a_artist = a_playcount['artist_listeners'].max()
-most_popular_b_artist = b_playcount['artist_listeners'].max()
-highest = max(most_popular_a_artist, most_popular_b_artist)
-
-# listeners per row, same order as the tag lists
-a_listeners = a_playcount['artist_listeners'].tolist()
-a_album_listeners  = a_listeners
-a_track_listeners  = a_listeners
-a_artist_listeners = a_listeners
-sum_listeners_a = a_album_listeners + a_track_listeners + a_artist_listeners
-
-sum_of_tags_a = a_album_tags + a_track_tags + a_artist_tags
-a_dict_pop = get_top_tags(sum_of_tags_a, lowest, highest, 1.0, sum_listeners_a)
-
-a_dict_pop_top_album  = get_top_tags(a_album_tags,  lowest, highest, 0.5,  a_album_listeners)
-a_dict_pop_top_artist = get_top_tags(a_artist_tags, lowest, highest, 1.0,  a_artist_listeners)
-a_dict_pop_top_tracks = get_top_tags(a_track_tags,  lowest, highest, 0.15, a_track_listeners)
-
-combined = {}
-for d in (a_dict_pop_top_artist, a_dict_pop_top_album, a_dict_pop_top_tracks):
-    for tag, v in d.items():
-        combined[tag] = combined.get(tag, 0) + v
-
-a_dict_pop_weighted = dict(sorted(combined.items(), key=lambda kv: kv[1], reverse=True))
-
-# listeners per row, same order as the tag lists
-b_listeners = b_playcount['artist_listeners'].tolist()
-b_album_listeners  = b_listeners
-b_track_listeners  = b_listeners
-b_artist_listeners = b_listeners
-sum_listeners_b = b_album_listeners + b_track_listeners + b_artist_listeners
-
-sum_of_tags_b = b_album_tags + b_track_tags + b_artist_tags
-b_dict_pop = get_top_tags(sum_of_tags_b, lowest, highest, 1.0, sum_listeners_b)
-
-b_dict_pop_top_album  = get_top_tags(b_album_tags,  lowest, highest, 0.5,  b_album_listeners)
-b_dict_pop_top_artist = get_top_tags(b_artist_tags, lowest, highest, 1.0,  b_artist_listeners)
-b_dict_pop_top_tracks = get_top_tags(b_track_tags,  lowest, highest, 0.15, b_track_listeners)
-
-combined = {}
-for d in (b_dict_pop_top_artist, b_dict_pop_top_album, b_dict_pop_top_tracks):
-    for tag, v in d.items():
-        combined[tag] = combined.get(tag, 0) + v
-
-b_dict_pop_weighted = dict(sorted(combined.items(), key=lambda kv: kv[1], reverse=True))
+# each entry = one compatibility score
+# weights=None -> all tag types lumped together equally, otherwise weighted per type
+METHODS = {
+    "unweighted":                {"weights": None,         "popularity": False},
+    "weighted":                  {"weights": TYPE_WEIGHTS, "popularity": False},
+    "weighted, with popularity": {"weights": TYPE_WEIGHTS, "popularity": True},
+}
+SHOW_DICTS = False   # print each user's tag dict per method
 
 
-print('unweighted')
-raw_compatibility = print_compatibility_and_top_tags(a_dict, b_dict)
-print('weighted')
-weighted_by_type_compatibility = print_compatibility_and_top_tags(a_dict_weighted, b_dict_weighted)
-print('weighted, with popularity')
-weighted_plus_popularity_compatibility = print_compatibility_and_top_tags(a_dict_pop_weighted, b_dict_pop_weighted)
+# ---------- helpers ----------
+def filter_tracks(df):
+    df = df.sort_values("playcount", ascending=False)
+    return FILTERS[TRACK_FILTER](df)
 
+def get_user_tags(df):
+    return {t: clean_tags(df, f"{t}_tags") for t in TAG_TYPES}
+
+def build_tag_dict(df, tags, weights=None, popularity=None):
+    # popularity = (lowest, highest) or None
+    listeners = df['artist_listeners'].tolist()   # per row, same order as the tag lists
+
+    def top(tag_list, listener_list, weight):
+        if popularity is None: return get_top_tags(tag_list, weight=weight)
+        return get_top_tags(tag_list, *popularity, weight, listener_list)
+
+    if weights is None:
+        all_tags = tags[TAG_TYPES[0]]
+        for t in TAG_TYPES[1:]: all_tags = all_tags + tags[t]
+        return top(all_tags, listeners * len(TAG_TYPES), 1.0)
+
+    combined = {}
+    for t, w in weights.items():
+        for tag, v in top(tags[t], listeners, w).items():
+            combined[tag] = combined.get(tag, 0) + v
+    return dict(sorted(combined.items(), key=lambda kv: kv[1], reverse=True))
+
+
+# ---------- run ----------
+user_a_df, user_b_df = create_both_dataframes(USERNAME_A, USERNAME_B, DATE_START_STR, DATE_END_STR)
+
+a_top = filter_tracks(user_a_df)
+b_top = filter_tracks(user_b_df)
+
+a_tags = get_user_tags(a_top)
+b_tags = get_user_tags(b_top)
+
+# lowest / highest listeners between BOTH users' artists
+lowest  = min(a_top['artist_listeners'].min(), b_top['artist_listeners'].min())
+highest = max(a_top['artist_listeners'].max(), b_top['artist_listeners'].max())
+
+results = {}
+for name, m in METHODS.items():
+    pop = (lowest, highest) if m["popularity"] else None
+    a_dict = build_tag_dict(a_top, a_tags, m["weights"], pop)
+    b_dict = build_tag_dict(b_top, b_tags, m["weights"], pop)
+
+    if SHOW_DICTS:
+        print(f"user A: {a_dict}")
+        print(f"user B: {b_dict}")
+
+    print(name)
+    results[name] = print_compatibility_and_top_tags(a_dict, b_dict)
 
 # Create a line plot
 # x = date checkpoints
 # y = caculated 
 # seperate lines: different types of compatibility measuring methods
-plt.plot(0, (raw_compatibility, weighted_by_type_compatibility, weighted_plus_popularity_compatibility), label='compatibility', color='blue', linestyle='--')
+plt.plot(0, (results["unweighted"], results["weighted"], results["weighted, with popularity"]), label='compatibility', color='blue', linestyle='--')
 plt.title('Compatibility Over Time - ' + USERNAME_A + " and " + USERNAME_B)
 plt.xlabel('time')
 plt.ylabel('compatibility score')
 plt.legend()
 plt.grid(True)
 plt.show()
-
-
-# print(f" -------- TOP TRACKS - TOP 25% BY PLAYCOUNT -------")
-# user_a_tracks_with_counter.sort_values("playcount", ascending=False, inplace=True)
-# user_a_tracks_with_counter = get_top_percentile(user_a_tracks_with_counter,0.25)
-# print(user_a_tracks_with_counter[['track', 'artist', 'playcount']])
-# print("---------------------------------------")
-# user_b_tracks_with_counter.sort_values("playcount", ascending=False, inplace=True)
-# user_b_tracks_with_counter = get_top_percentile(user_b_tracks_with_counter,0.25)
-# print(user_b_tracks_with_counter[['track', 'artist', 'playcount']])
-
-# print(f" -------- TOP ALBUM TAGS -------")
-# print(get_top_tags(user_a_tracks_with_counter, "album_tags"))
-# print("---------------------------------------")
-# print(get_top_tags(user_b_tracks_with_counter, "album_tags"))
-
-# print(f" -------- TOP ARTIST TAGS -------")
-# print(get_top_tags(user_a_tracks_with_counter, "artist_tags"))
-# print("---------------------------------------")
-# print(get_top_tags(user_b_tracks_with_counter, "artist_tags"))
-
-# extra: prioritize artist > album > track
-# HOW: report tag coverage by % of plays for each user ?
-
 
 
 
