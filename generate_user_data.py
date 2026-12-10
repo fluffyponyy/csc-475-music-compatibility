@@ -10,6 +10,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+import sys, time
+
+# top of file
+API_CALLS = 0
+
 API_KEY = os.getenv('KEY')
 USER_AGENT = os.getenv('USERNAME')
 
@@ -53,6 +58,8 @@ def lastfm_tag_request(tag_type, method, item):
     }
     if tag_type != "artist": params[tag_type] = item[tag_type]
     r = lastfm_get(params)
+    global API_CALLS
+    API_CALLS += 1
     time.sleep(RATE_LIMIT)
 
     j = r.json()
@@ -77,10 +84,10 @@ def create_both_dataframes(user_a, user_b, start, end):
     user_b_tracks_with_counter = pd.DataFrame(columns=['artist', 'album', 'track', 'timestamps', 'playcount', 'artist_tags', 'album_tags', 'track_tags', 'artist_playcount', 'artist_listeners'])
 
     
-    create_user_dataframe(username_a_tracks, user_a_tracks_with_counter, user_a, start, end)
-    create_user_dataframe(username_b_tracks, user_b_tracks_with_counter, user_b, start, end)
+    user_a_df = create_user_dataframe(username_a_tracks, user_a_tracks_with_counter, user_a, start, end)
+    user_b_df = create_user_dataframe(username_b_tracks, user_b_tracks_with_counter, user_b, start, end)
 
-    return user_a_tracks_with_counter, user_b_tracks_with_counter
+    return user_a_df, user_b_df
 
 '''
 DOCSTRING!!
@@ -140,17 +147,24 @@ TAG_INFO = {
 '''
 DOCSTRING!!
 '''
+CACHE = {}
+
 def got_tags(tag_type, item, cursor, sqliteConnection):
     info = TAG_INFO[tag_type]
     gotTags = False
 
     ids = [item[key] for key in info["keys"]]
+    key = (tag_type, *ids)
+    if key in CACHE: return CACHE[key]
+
     cursor.execute(info["select"], tuple(ids))
     found = cursor.fetchall()
 
     if not found:
         j = lastfm_tag_request(info["api"], info["method"], item)
-        if j is None: return None
+        if j is None:
+            CACHE[key] = None
+            return None
 
         values = info["parse"](j)
 
@@ -158,14 +172,12 @@ def got_tags(tag_type, item, cursor, sqliteConnection):
 
         if hasTags:
             cursor.execute(info["insert"], (*ids, *values))
-            sqliteConnection.commit()
             found = [(*ids, *values)]
             gotTags = True
         else:
             if (item["album"] != item["album"]): item["album"] = "na"
             ids = [item[key] for key in info["keys"]]
             cursor.execute(info["insert"], (*ids, "na"))
-            sqliteConnection.commit()
 
     elif found[0][info["col"]] == "na":
         #print("already searched in a previous iteration and has no tags. skippin.")
@@ -176,7 +188,8 @@ def got_tags(tag_type, item, cursor, sqliteConnection):
         # print(found[0][info["col"]])
         gotTags = True
 
-    return found, gotTags
+    CACHE[key] = (found, gotTags)
+    return CACHE[key]
 
 '''
 DOCSTRING!!
@@ -187,16 +200,23 @@ def create_user_dataframe(user_tracks, user_dataframe, user, DATE_START, DATE_EN
     sqliteConnection = sqlite3.connect('lastfm-tags.db')
     cursor = sqliteConnection.cursor()
 
+    rows = {}   # (artist, album, track) -> row dict, turned into the dataframe once at the end
+
+    ts_col = pd.to_datetime(user_tracks["timestamp"], format="%d %b %Y, %H:%M", errors="coerce")
+    user_tracks = user_tracks[(ts_col > DATE_START) & (ts_col < DATE_END)]
+
     for q, item in user_tracks.iterrows():
         gotTrackTags = False
         gotArtistTags = False
         gotAlbumTags = False
 
         if(type(item["timestamp"]) is not str):
-            print(f"ERROR this item is wrong: {item}")
+            # print(f"this item is wrong: {item}")
             continue
 
-        if convert_2_date(item["timestamp"]) > DATE_START and convert_2_date(item["timestamp"]) < DATE_END:
+        ts = convert_2_date(item["timestamp"])   # parse once per row
+
+        if ts > DATE_START and ts < DATE_END:
             result = got_tags("track", item, cursor, sqliteConnection)
             if result is None: continue
             foundTrack, gotTrackTags = result
@@ -216,38 +236,32 @@ def create_user_dataframe(user_tracks, user_dataframe, user, DATE_START, DATE_EN
             if result is None: continue
             foundArtistPop, _ = result
             foundArtistPop = foundArtistPop[0][1:]
-        
+
             if gotArtistTags or gotAlbumTags or gotTrackTags:
-                # if first time in dataframe
+                row_key = (item["artist"], item["album"], item["track"])
 
-                mask = (
-                (user_dataframe["artist"] == item["artist"]) &
-                (user_dataframe["album"] == item["album"]) &
-                (user_dataframe["track"] == item["track"])
-            )
+                if row_key not in rows:
+                    rows[row_key] = {
+                        "artist": item["artist"],
+                        "album": item["album"],
+                        "track": item["track"],
+                        "timestamps": [ts],
+                        "playcount": 1,
+                        "artist_tags": [] if not gotArtistTags or len(foundArtist[0]) < 2 else foundArtist[0][1],
+                        "album_tags": [] if not gotAlbumTags or len(foundAlbum[0]) < 3 else foundAlbum[0][2],
+                        "track_tags": [] if not gotTrackTags or len(foundTrack[0]) < 4 else foundTrack[0][3],
+                        "artist_playcount": int(foundArtistPop[0]),
+                        "artist_listeners": int(foundArtistPop[1])
+                    }
+                else:
+                    rows[row_key]["playcount"] += 1
+                    rows[row_key]["timestamps"].append(ts)
 
-            if not mask.any():
-                user_dataframe.loc[len(user_dataframe)] = {
-                    "artist": item["artist"],
-                    "album": item["album"],
-                    "track": item["track"],
-                    "timestamps": [convert_2_date(item["timestamp"])],
-                    "playcount": 1,
-                    "artist_tags": [] if not gotArtistTags or len(foundArtist[0]) < 2 else foundArtist[0][1],
-                    "album_tags": [] if not gotAlbumTags or len(foundAlbum[0]) < 3 else foundAlbum[0][2],
-                    "track_tags": [] if not gotTrackTags or len(foundTrack[0]) < 4 else foundTrack[0][3],
-                    "artist_playcount": int(foundArtistPop[0]),
-                    "artist_listeners": int(foundArtistPop[1])
-                }
-            else:
-                user_dataframe.loc[mask, "playcount"] += 1
+    # build the dataframe once, same columns as the one that was passed in
+    user_dataframe = pd.DataFrame(list(rows.values()), columns=user_dataframe.columns)
 
-                new_timestamp = convert_2_date(item["timestamp"])
-                user_dataframe.loc[mask, "timestamps"] = (
-                    user_dataframe.loc[mask, "timestamps"].apply(
-                        lambda timestamps: timestamps + [new_timestamp]
-                    )
-                )
     user_dataframe.to_csv(f'dataframes/{user}-dataframe-{DATE_START}-{DATE_END}.csv'.replace(" ", "").replace(":", "_"), index=False)
     sqliteConnection.commit()
     sqliteConnection.close()
+    print(f"api calls: {API_CALLS}, sleep floor: {API_CALLS * RATE_LIMIT:.1f}s", file=sys.stderr)
+    return user_dataframe
