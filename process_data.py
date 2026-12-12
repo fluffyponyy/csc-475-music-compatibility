@@ -1,18 +1,31 @@
 from sklearn.feature_extraction import DictVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+import numpy as np
 
 GLOBAL_MIN_LISTENERS = 1
-GLOBAL_MAX_LISTENERS = 8_500_000   # Radiohead's amount of listeners (> Taylor Swift)
+GLOBAL_MAX_LISTENERS = 8_500_000   # Radiohead's amount of listeners on Last.fm (> Taylor Swift!)
 
 '''
-DOCSTRING!!
+Return names of the top n tags by highest share of cosine similarity score
+Return format is a list of tuples: (tag_name, contribution_to_score)
+'''
+def top_contributing_tags(vec, X, n=10):
+    a, b = X[0].toarray().ravel(), X[1].toarray().ravel()
+    contrib = a * b / (np.linalg.norm(a) * np.linalg.norm(b))
+    names = vec.get_feature_names_out()
+    order = np.argsort(contrib)[::-1][:n]
+    return [(names[i], contrib[i]) for i in order if contrib[i] > 0]
+
+'''
+Calculate the popularity weighting of an artist by normalizing their # of listeners compared to the global min/max values
+Scale: 0 = most popular artist, 1 = least popular
 '''
 def pop_weight(listeners, lowest, highest):
-    # 0 = most popular artist, 1 = least popular
     return 1 - (listeners - lowest) / (highest - lowest)
 
 '''
-DOCSTRING!!
+Given a list of one user's tags, weight each tag appropriately by optionally passed weights
+Return a dictionary of only unique tags, sorted from highest to lowest overall weighted score
 '''
 def get_top_tags(tags,  lowest_popularity=GLOBAL_MIN_LISTENERS, highest_popularity=GLOBAL_MAX_LISTENERS, weight=1.0, listeners=None):
     unique_tags_by_count = {}
@@ -21,8 +34,7 @@ def get_top_tags(tags,  lowest_popularity=GLOBAL_MIN_LISTENERS, highest_populari
         w = weight * (pop_weight(listeners[i], lowest_popularity, highest_popularity) if listeners is not None else 1)
         for pair in row:
             tagname = pair["name"]
-            tagcount = pair["count"]
-
+            tagcount = pair["count"] # From Last.FM API: 0-100 value that proportionally accounts for how often a tag is applied to an item
             if tagname in unique_tags_by_count.keys():
                 unique_tags_by_count[tagname] += (tagcount / 100) * w
             else:
@@ -31,29 +43,24 @@ def get_top_tags(tags,  lowest_popularity=GLOBAL_MIN_LISTENERS, highest_populari
     return dict(sorted(unique_tags_by_count.items(), key=lambda item: item[1], reverse=True),)
 
 '''
-DOCSTRING!!
+Extract top percent of tracks by playcount
+Assumes dataframe is already sorted with highest playcount tracks at the start
 '''
 def get_top_percentile(df,percent):
     start = 0
     end = int(len(df)*percent)
-
     return df.iloc[start:end]
 
 '''
-DOCSTRING!!
+From two user dictionaries of tags, compute and return their similarity score (0 to 1)
 '''
 def print_compatibility_and_top_tags(a_dict, b_dict):
-    # Duckduckgo AI summary:
     # DictVectorizer turns both dictionaries into vectors with the same feature columns, using the union of their keys.
     # A feature’s dictionary value is placed in its column, and a missing feature is treated as 0.
     # cosine_similarity(X)[0, 1] then compares the two vectors’ patterns of values, producing a score from 0 to 1 when all values are nonnegative
+    # DictVectorizer creates one shared feature space for both rows and treats absent features as zero.
 
-    #DictVectorizer creates one shared feature space for both rows and treats absent features as zero.
-    #You don’t need to manually add missing keys to either dictionary.
-    # Make both dictionaries use the union of their feature names, filling missing features with 0
-
-    vec = DictVectorizer(sparse=True) # probably better to use sparse=True as most people will not have that many things in common?
-
+    vec = DictVectorizer(sparse=True)
     X = vec.fit_transform([a_dict, b_dict])
 
     print("vectors")
@@ -61,7 +68,12 @@ def print_compatibility_and_top_tags(a_dict, b_dict):
 
     similarity = cosine_similarity(X)[0, 1]
     print(similarity)
+
     print("top 10 tags")
     print(list(a_dict.items())[:10])
     print(list(b_dict.items())[:10])
+
+    print("top 10 tags between two users: ")
+    print(top_contributing_tags(vec, X))
+
     return similarity
