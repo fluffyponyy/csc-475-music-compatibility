@@ -4,6 +4,7 @@ import pandas as pd
 import time
 import json
 import sqlite3
+from pathlib import Path
 
 import os
 from dotenv import load_dotenv
@@ -20,6 +21,15 @@ USER_AGENT = os.getenv('USERNAME')
 
 # number of seconds between api calls
 RATE_LIMIT = 0.2
+
+session = requests.Session()
+
+def df_path(user, date_start, date_end):
+    name = f'{user}-dataframe-{date_start}-{date_end}.pkl'.replace(" ", "").replace(":", "_")
+    return Path("dataframes") / name
+
+def load_user_dataframe(path):
+    return pd.read_pickle(path)
 
 '''
 DOCSTRING!!
@@ -47,7 +57,7 @@ def lastfm_get(payload):
     payload['api_key'] = API_KEY
     payload['format'] = 'json'
 
-    response = requests.get(url, headers=headers, params=payload)
+    response = session.get(url, headers=headers, params=payload)
     return response
 
 def lastfm_tag_request(tag_type, method, item):
@@ -62,7 +72,12 @@ def lastfm_tag_request(tag_type, method, item):
     API_CALLS += 1
     time.sleep(RATE_LIMIT)
 
-    j = r.json()
+    try:
+        j = r.json()
+    except ValueError:
+        print(f"ERROR json decode failed: status={r.status_code} body={r.text[:200]!r} item={item}")
+        return None
+    
     # last.fm sends errors back as {"error": <code>, "message": "..."}
     if "error" in j:
         print(f"ERROR: {tag_type} request failed ({j['message']}) on album {item["album"]}  by {item["artist"]}; skipping track {item["track"]} entirely")
@@ -149,11 +164,14 @@ DOCSTRING!!
 '''
 CACHE = {}
 
+def clean(v):
+    return "na" if v is None or (isinstance(v, float) and v != v) else v
+
 def got_tags(tag_type, item, cursor, sqliteConnection):
     info = TAG_INFO[tag_type]
     gotTags = False
 
-    ids = [item[key] for key in info["keys"]]
+    ids = [clean(item[key]) for key in info["keys"]]
     key = (tag_type, *ids)
     if key in CACHE: return CACHE[key]
 
@@ -175,8 +193,6 @@ def got_tags(tag_type, item, cursor, sqliteConnection):
             found = [(*ids, *values)]
             gotTags = True
         else:
-            if (item["album"] != item["album"]): item["album"] = "na"
-            ids = [item[key] for key in info["keys"]]
             cursor.execute(info["insert"], (*ids, "na"))
 
     elif found[0][info["col"]] == "na":
@@ -195,6 +211,11 @@ def got_tags(tag_type, item, cursor, sqliteConnection):
 DOCSTRING!!
 '''
 def create_user_dataframe(user_tracks, user_dataframe, user, DATE_START, DATE_END):
+
+    path = df_path(user, DATE_START, DATE_END)
+    if path.exists():
+        print("user csv already exists")
+        return load_user_dataframe(path)
 
     # connect to sqlite3 database
     sqliteConnection = sqlite3.connect('lastfm-tags.db')
@@ -260,7 +281,8 @@ def create_user_dataframe(user_tracks, user_dataframe, user, DATE_START, DATE_EN
     # build the dataframe once, same columns as the one that was passed in
     user_dataframe = pd.DataFrame(list(rows.values()), columns=user_dataframe.columns)
 
-    user_dataframe.to_csv(f'dataframes/{user}-dataframe-{DATE_START}-{DATE_END}.csv'.replace(" ", "").replace(":", "_"), index=False)
+    user_dataframe.to_pickle(path)
+
     sqliteConnection.commit()
     sqliteConnection.close()
     print(f"api calls: {API_CALLS}, sleep floor: {API_CALLS * RATE_LIMIT:.1f}s", file=sys.stderr)
