@@ -12,12 +12,19 @@ bad_tags = ["album", "albums", "best", "great", "greatest", "worst",
             "my collection", "cd collection", "mycollection", "cdcollection", "amazazing", "favourites", "favorites", "ilikethis",
             "i like this", "oooh", "ily", "mistagged", "<3", "guilty pleasure", "guilty pleasures", "guiltypleasure", "guiltypleasures"]
 
+'''
+Turns a string representing a dictionary into an actual dictionary
+'''
 def parse(value):
     try:
         return ast.literal_eval(value) if isinstance(value, str) else value
     except (ValueError, SyntaxError):
         return value  # keep the original string
 
+'''
+Iterates through all tags in a user's dataframe and cleans them to increase tag quality
+tag_column_name = artist, album, or track
+'''
 def clean_tags(user_dataframe, tag_column_name):
     tags = user_dataframe[tag_column_name].dropna().apply(parse)
 
@@ -27,7 +34,7 @@ def clean_tags(user_dataframe, tag_column_name):
             tag = pair["name"]
             tag = tag.strip().lower()
 
-            # match any numbers IS THIS WORKING??
+            # match any numbers
             if bool(re.fullmatch(r'\d+', tag)):
                 print(f"removing tag {tag}")
                 continue
@@ -44,9 +51,6 @@ def clean_tags(user_dataframe, tag_column_name):
             if any(t in bad_tags for t in words):
                 print(f"removing tag {tag}")
                 continue
-            #if artist name (in lowercase) = tag name, then remove
-            #what about equivalences? i.e "vgm" = "video game music"
-            # more stupid number include 4-5, 45, 24 first listen, country200er, country2001, mtplay, totec radio, 3-5, 1980s=80s, 00s=2000s, 1990s=90s, 1960s=60s, 1970s=70s, 1950s=50s, mygang10, 2025releases
 
             pair["name"] = tag
             newrow.append(pair)
