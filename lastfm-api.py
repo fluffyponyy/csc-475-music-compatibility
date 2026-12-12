@@ -5,6 +5,8 @@ from process_data import print_compatibility_and_top_tags, get_top_tags, get_top
 
 import matplotlib.pyplot as plt
 import datetime
+import pandas as pd
+import sys
 
 USERNAME_A = "fluffyponyy"
 USERNAME_B = "devanasson"
@@ -14,8 +16,8 @@ USERNAME_B = "devanasson"
 # time duration to compare both users to
 # date_end_str = "27 Oct 2026, 23:59"
 
-DATE_START_STR = "1 Mar 2025, 00:00"
-DATE_END_STR = "1 Apr 2025, 23:59"
+DATE_START_STR = "1 Jan 2025, 00:00"
+DATE_END_STR = "27 Oct 2026, 23:59"
 
 CUMULATIVE = False # if set to true: each checkpoint's score will include the data from the previous checkpoint as well
 FREQUENCY = "weekly" # options: monthly, weekly, daily
@@ -26,10 +28,12 @@ user_a_df, user_b_df = create_both_dataframes(USERNAME_A, USERNAME_B, convert_2_
 # ---------- config ----------
 # the 2 "top tracks" techniques from your comments, add more by adding a lambda
 FILTERS = {
-    "playcount": lambda df: df[df['playcount'] > 2],
+    "playcount>2": lambda df: df[df['playcount'] > 2],
+    "playcount>0": lambda df: df[df['playcount'] > 0],
+    "playcount>1": lambda df: df[df['playcount'] > 1],
     "top_25pct": lambda df: get_top_percentile(df, 0.25),
 }
-TRACK_FILTER = "playcount"
+TRACK_FILTER = "playcount>1"
 
 TAG_TYPES = ["album", "track", "artist"]
 TYPE_WEIGHTS = {"artist": 1.0, "album": 0.5, "track": 0.15}
@@ -61,6 +65,12 @@ def build_tag_dict(df, tags, weights=None, popularity=None):
         return get_top_tags(tag_list, *popularity, weight, listener_list)
 
     if weights is None:
+        length = 0
+        for t in TAG_TYPES:
+            length+=len(tags[t]) 
+        if length == 0:
+            print("ERROR NO TAGS")
+            return
         all_tags = tags[TAG_TYPES[0]]
         for t in TAG_TYPES[1:]: all_tags = all_tags + tags[t]
         return top(all_tags, listeners * len(TAG_TYPES), 1.0)
@@ -75,43 +85,69 @@ def build_tag_dict(df, tags, weights=None, popularity=None):
 # ---------- run ----------
 all_results = []
 end_dates = []
-if FREQUENCY == "weekly":
-    week_constant = datetime.timedelta(7)
-    prev_date = convert_2_date(DATE_START_STR)
-    if convert_2_date(DATE_END_STR) - prev_date < week_constant:
-        raise ValueError("weekly frequency needs a date range of at least 7 days")
-    current_date = prev_date + week_constant
-    while prev_date < convert_2_date(DATE_END_STR):
-        user_a_df, user_b_df = create_both_dataframes(USERNAME_A, USERNAME_B, prev_date, current_date)
-        end_dates.append(current_date)
-        prev_date = current_date
-        current_date = current_date + week_constant
-        if (current_date - convert_2_date(DATE_END_STR)) > datetime.timedelta(0) and (current_date - convert_2_date(DATE_END_STR)) < week_constant:
-            current_date = convert_2_date(DATE_END_STR)
+start_date = convert_2_date(DATE_START_STR)
+date_constant = datetime.timedelta(7) # default to weekly
+if FREQUENCY == "daily":
+    date_constant = datetime.timedelta(1)
+elif FREQUENCY == "monthly":
+    date_constant = datetime.timedelta(30) #TODO: proper per-month like june etc
 
-        a_top = filter_tracks(user_a_df)
-        b_top = filter_tracks(user_b_df)
+prev_date = start_date
+if convert_2_date(DATE_END_STR) - prev_date < date_constant:
+    raise ValueError(f"{FREQUENCY} frequency needs a date range of at least {date_constant} day(s)")
+current_date = prev_date + date_constant
 
-        a_tags = get_user_tags(a_top)
-        b_tags = get_user_tags(b_top)
+while prev_date < convert_2_date(DATE_END_STR):
+    if CUMULATIVE:
+        start_date = start_date
+    else:
+        start_date = prev_date
 
-        # lowest / highest listeners between BOTH users' artists
-        lowest  = min(a_top['artist_listeners'].min(), b_top['artist_listeners'].min())
-        highest = max(a_top['artist_listeners'].max(), b_top['artist_listeners'].max())
+    user_a_df, user_b_df = create_both_dataframes(USERNAME_A, USERNAME_B, start_date, current_date)
 
-        results = {}
-        for name, m in METHODS.items():
-            pop = (lowest, highest) if m["popularity"] else None
-            a_dict = build_tag_dict(a_top, a_tags, m["weights"], pop)
-            b_dict = build_tag_dict(b_top, b_tags, m["weights"], pop)
+    end_dates.append(current_date)
+    prev_date = current_date
+    current_date = current_date + date_constant
+    if (current_date - convert_2_date(DATE_END_STR)) > datetime.timedelta(0) and (current_date - convert_2_date(DATE_END_STR)) < date_constant:
+        current_date = convert_2_date(DATE_END_STR)
 
-            if SHOW_DICTS:
-                print(f"user A: {a_dict}")
-                print(f"user B: {b_dict}")
+    a_top = filter_tracks(user_a_df)
+    b_top = filter_tracks(user_b_df)
 
-            print(name)
-            results[name] = print_compatibility_and_top_tags(a_dict, b_dict)
-        all_results.append(results)
+    if a_top.empty or b_top.empty:
+        print(f"skipping window ending {end_dates[-1]}: no tracks left after filtering", file=sys.stderr)
+        end_dates.pop()
+        continue
+
+    a_tags = get_user_tags(a_top)
+    b_tags = get_user_tags(b_top)
+
+    # lowest / highest listeners between BOTH users' artists
+    lowest  = min(a_top['artist_listeners'].min(), b_top['artist_listeners'].min())
+    highest = max(a_top['artist_listeners'].max(), b_top['artist_listeners'].max())
+
+    results = {}
+    for name, m in METHODS.items():
+        pop = (lowest, highest) if m["popularity"] else None
+        a_dict = build_tag_dict(a_top, a_tags, m["weights"], pop)
+        b_dict = build_tag_dict(b_top, b_tags, m["weights"], pop)
+
+        if not a_dict or not b_dict:
+            results = None
+            break
+
+        if SHOW_DICTS:
+            print(f"user A: {a_dict}")
+            print(f"user B: {b_dict}")
+
+        print(name)
+        results[name] = print_compatibility_and_top_tags(a_dict, b_dict)
+    
+    if results is None:
+        print(f"skipping window ending {end_dates[-1]}: no tags", file=sys.stderr)
+        end_dates.pop()
+        continue
+    all_results.append(results)
 
 # Create a line plot
 # x = date checkpoints
@@ -124,6 +160,7 @@ plt.xlabel('week ending')
 plt.ylabel('compatibility score')
 plt.legend()
 plt.grid(True)
+plt.xticks(end_dates)
 plt.gcf().autofmt_xdate()   # tilts the date labels so they don't overlap
 plt.show()
 
