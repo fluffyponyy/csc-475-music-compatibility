@@ -2,6 +2,7 @@ from sklearn.feature_extraction import DictVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 import numpy as np
 from cleaning import clean_tags
+import math
 
 GLOBAL_MIN_LISTENERS = 1
 GLOBAL_MAX_LISTENERS = 8_500_000   # Radiohead's amount of listeners on Last.fm (> Taylor Swift!)
@@ -22,7 +23,10 @@ Calculate the popularity weighting of an artist by normalizing their # of listen
 Scale: 0 = most popular artist, 1 = least popular
 '''
 def pop_weight(listeners, lowest, highest):
-    return 1 - (listeners - lowest) / (highest - lowest)
+    if highest <= lowest: return 1.0
+    lo, hi = math.log(max(lowest, 1)), math.log(highest)
+    w = 1 - (math.log(max(listeners, 1)) - lo) / (hi - lo)
+    return 0.1 + 0.9 * w   # so the most popular artist isn't deleted outright
 
 '''
 Given a list of one user's tags, weight each tag appropriately by optionally passed weights
@@ -64,9 +68,6 @@ def print_compatibility_and_top_tags(a_dict, b_dict):
     vec = DictVectorizer(sparse=True)
     X = vec.fit_transform([a_dict, b_dict])
 
-    print("vectors")
-    print(X)
-
     similarity = cosine_similarity(X)[0, 1]
     print(similarity)
 
@@ -81,7 +82,6 @@ def print_compatibility_and_top_tags(a_dict, b_dict):
     return similarity, tags
 
 def track_tag_dict(row, type_weights):
-    # same recipe as build_tag_dict, but for ONE track: count/100 * per-type weight, summed across types
     combined = {}
     for t, w in type_weights.items():
         for tag, v in get_top_tags([row[f"{t}_tags"]], weight=w).items():
