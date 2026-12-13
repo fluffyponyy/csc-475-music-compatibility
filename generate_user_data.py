@@ -285,5 +285,4 @@ def create_user_dataframe(user_tracks, user_dataframe, user, DATE_START, DATE_EN
 
     sqliteConnection.commit()
     sqliteConnection.close()
-    print(f"api calls: {API_CALLS}, sleep floor: {API_CALLS * RATE_LIMIT:.1f}s", file=sys.stderr)
     return user_dataframe
