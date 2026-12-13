@@ -9,16 +9,18 @@ import pandas as pd
 import sys
 
 USERNAME_A = "fluffyponyy"
-USERNAME_B = "todalmeldown"
+USERNAME_B = "mashcake"
 
 # CSV files from https://benjaminbenben.com/lastfm-to-csv/
 
 # time duration to compare both users to
-DATE_START_STR = "1 Jan 2025, 00:00"
-DATE_END_STR = "27 Oct 2026, 23:59"
+DATE_START_STR = "1 Jan 2026, 00:00"
+DATE_END_STR = "1 Oct 2026, 23:59"
 
-CUMULATIVE = True # if set to true: each checkpoint's score will include the data from the previous checkpoint as well
-FREQUENCY = "monthly" # options: monthly, weekly, daily
+OVER_TIME = False # true: graph of the score at each FREQUENCY checkpoint (CUMULATIVE applies)
+                 # false: one score for the whole DATE_START..DATE_END period, plus shared tags and a 20 song playlist
+CUMULATIVE = False # if set to true: each checkpoint's score will include the data from the previous checkpoint as well
+FREQUENCY = "weekly" # options: monthly, weekly, daily
 
 user_a_df, user_b_df = create_both_dataframes(USERNAME_A, USERNAME_B, convert_2_date(DATE_START_STR), convert_2_date(DATE_END_STR))
 
@@ -26,12 +28,13 @@ user_a_df, user_b_df = create_both_dataframes(USERNAME_A, USERNAME_B, convert_2_
 # ---------- config ----------
 # the 2 "top tracks" techniques from your comments, add more by adding a lambda
 FILTERS = {
-    "playcount>2": lambda df: df[df['playcount'] > 2],
     "playcount>0": lambda df: df[df['playcount'] > 0],
     "playcount>1": lambda df: df[df['playcount'] > 1],
+    "playcount>2": lambda df: df[df['playcount'] > 2],
+    "playcount>3": lambda df: df[df['playcount'] > 3],
     "top_25pct": lambda df: get_top_percentile(df, 0.25),
 }
-TRACK_FILTER = "playcount>1"
+TRACK_FILTER = "playcount>3"
 
 TAG_TYPES = ["album", "track", "artist"]
 TYPE_WEIGHTS = {"artist": 1.0, "album": 0.5, "track": 0.15}
@@ -41,10 +44,8 @@ TYPE_WEIGHTS = {"artist": 1.0, "album": 0.5, "track": 0.15}
 METHODS = {
     "unweighted":                {"weights": None,         "popularity": False},
     "weighted":                  {"weights": TYPE_WEIGHTS, "popularity": False},
-    "weighted, with popularity": {"weights": TYPE_WEIGHTS, "popularity": True},
+    "weighted, popularity":      {"weights": TYPE_WEIGHTS, "popularity": True},
 }
-SHOW_DICTS = False   # print each user's tag dict per method
-
 
 # ---------- helpers ----------
 def filter_tracks(df):
@@ -93,6 +94,9 @@ if FREQUENCY == "daily":
 elif FREQUENCY == "monthly":
     date_constant = datetime.timedelta(30) #TODO: proper per-month like june etc
 
+if not OVER_TIME:
+    date_constant = convert_2_date(DATE_END_STR) - start_date   # one window = the whole period
+    
 prev_date = start_date
 if convert_2_date(DATE_END_STR) - prev_date < date_constant:
     raise ValueError(f"{FREQUENCY} frequency needs a date range of at least {date_constant} day(s)")
@@ -139,10 +143,6 @@ while prev_date < convert_2_date(DATE_END_STR):
             results = None
             break
 
-        if SHOW_DICTS:
-            print(f"user A: {a_dict}")
-            print(f"user B: {b_dict}")
-
         print(name)
         results[name], contributing_tags = print_compatibility_and_top_tags(a_dict, b_dict)
     
@@ -151,9 +151,15 @@ while prev_date < convert_2_date(DATE_END_STR):
         end_dates.pop()
         continue
     all_results.append(results)
-if CUMULATIVE:
-    playlist = create_playlist(a_top_dict, b_top_dict, contributing_tags, TYPE_WEIGHTS)
-    print_playlist(playlist, f"{USERNAME_A} x {USERNAME_B}")
+if not OVER_TIME:
+    if not all_results: sys.exit("nothing left in that period after filtering")
+    a_dict = build_tag_dict(a_top_dict, a_tags, TYPE_WEIGHTS, None)
+    b_dict = build_tag_dict(b_top_dict, b_tags, TYPE_WEIGHTS, None)
+    score, shared = print_compatibility_and_top_tags(a_dict, b_dict)
+    print("shared tags:", shared)
+    playlist = create_playlist(a_top_dict.copy(), b_top_dict.copy(), shared, TYPE_WEIGHTS)
+    print_playlist(playlist, f"{USERNAME_A} x {USERNAME_B} (score {score:.3f})")
+    sys.exit()
 
 # Create a line plot
 # x = date checkpoints
@@ -171,23 +177,6 @@ plt.gcf().autofmt_xdate()   # tilts the date labels so they don't overlap
 plt.show()
 
 
-
-# TODO: extra considerations
-# what if an artist/album/artist does eventually get tags added to it? what do? solution: add a query timestamp to na and if it has been longer than x period of time, can requery
-# entries with no listen timestamp (some of Ty's)? handle how?
-# entries with wrong len of foundTrack? why?
-# entries with NaN album: twenty one pilots can't help falling in love & alphabet war Greenland (needed 2 seperate solutions; alphabet war skipped entirely)
-# artists that have tags on the website BUT it does not work properly 
-# check that the artist exists before getting toptags
-# STORE dataframes for future usage/reference as well?
-# edge case: those who don't have ANY or enough data over a given timespan?
-# **** EXPERIMENT WITH: how to select user's top tracks? top 25% by playcount? anything with playcount > 1? select between the two based on what top % anything with playcount > 1 results in?
-# ** EXPERIMENT WITH: does it make a difference for the cosine similarity computation if we divide the tagcounts by 100? does it do better with bigger number?
-# pls organize this file into different files.....
-# should do cleaning once and save results? should clean after collecting data?
-# move user CSVs to their own folder, save dataframes to its own folder
-
-
 # TODO: NEXT STEPS
 # 2. PI4 (expected): Output the top shared ARTISTS that drive AN INDIVIDUAL user's score?
 # 3. # PI3 (expected): Add time decay so recent plays count more
@@ -196,8 +185,6 @@ plt.show()
 # euclidean/manhattan distance if absolute differences matter: sklearn.metrics.pairwise.euclidean_distances(X)[0, 1] (lower = more similar, so you’d convert it to a similarity yourself)
 # weighted jaccard (sum of min / sum of max per tag) if you want something that explicitly punishes value gaps and is bounded 0 to 1
 
-# (DONE) PI1 (basic): Compute the score at daily intervals and plot it over time for any custom date range
-# (ONLY FOR REPORT) PI2 (basic): Compare the overall score with Last.fm's compatibility percentage for a small set of user pairs
+# (ONLY FOR REPORT/presentation?) PI2 (basic): Compare the overall score with Last.fm's compatibility percentage for a small set of user pairs
 # PI3 (expected): Test whether first-half similarity predicts second-half listening overlap (note: the time period selected should be relatively small to account for taste potentially changing over the long term)
 # PI4 (advanced): Break each compatibility score down into per-artist contributions, and use the breakdown to identify which artists are most significant to the pair's compatibility
-# PI5 (advanced): Generate a 20-song playlist from the two users' histories that best fits both taste vectors
