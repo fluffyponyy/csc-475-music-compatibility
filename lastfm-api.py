@@ -1,7 +1,7 @@
 # my files
 from generate_user_data import create_both_dataframes, convert_2_date
 from cleaning import clean_tags
-from process_data import print_compatibility_and_top_tags, get_top_tags, get_top_percentile
+from process_data import print_compatibility_and_top_tags, get_top_tags, get_top_percentile, create_playlist, print_playlist
 
 import matplotlib.pyplot as plt
 import datetime
@@ -9,18 +9,16 @@ import pandas as pd
 import sys
 
 USERNAME_A = "fluffyponyy"
-USERNAME_B = "devanasson"
+USERNAME_B = "todalmeldown"
 
 # CSV files from https://benjaminbenben.com/lastfm-to-csv/
 
 # time duration to compare both users to
-# date_end_str = "27 Oct 2026, 23:59"
-
 DATE_START_STR = "1 Jan 2025, 00:00"
 DATE_END_STR = "27 Oct 2026, 23:59"
 
-CUMULATIVE = False # if set to true: each checkpoint's score will include the data from the previous checkpoint as well
-FREQUENCY = "weekly" # options: monthly, weekly, daily
+CUMULATIVE = True # if set to true: each checkpoint's score will include the data from the previous checkpoint as well
+FREQUENCY = "monthly" # options: monthly, weekly, daily
 
 user_a_df, user_b_df = create_both_dataframes(USERNAME_A, USERNAME_B, convert_2_date(DATE_START_STR), convert_2_date(DATE_END_STR))
 
@@ -86,6 +84,9 @@ def build_tag_dict(df, tags, weights=None, popularity=None):
 all_results = []
 end_dates = []
 start_date = convert_2_date(DATE_START_STR)
+top_contributing_tags = []
+a_top_dict = {}
+b_top_dict = {}
 date_constant = datetime.timedelta(7) # default to weekly
 if FREQUENCY == "daily":
     date_constant = datetime.timedelta(1)
@@ -113,6 +114,8 @@ while prev_date < convert_2_date(DATE_END_STR):
 
     a_top = filter_tracks(user_a_df)
     b_top = filter_tracks(user_b_df)
+    a_top_dict = a_top
+    b_top_dict = b_top
 
     if a_top.empty or b_top.empty:
         print(f"skipping window ending {end_dates[-1]}: no tracks left after filtering", file=sys.stderr)
@@ -141,13 +144,16 @@ while prev_date < convert_2_date(DATE_END_STR):
             print(f"user B: {b_dict}")
 
         print(name)
-        results[name] = print_compatibility_and_top_tags(a_dict, b_dict)
+        results[name], contributing_tags = print_compatibility_and_top_tags(a_dict, b_dict)
     
     if results is None:
         print(f"skipping window ending {end_dates[-1]}: no tags", file=sys.stderr)
         end_dates.pop()
         continue
     all_results.append(results)
+if CUMULATIVE:
+    playlist = create_playlist(a_top_dict, b_top_dict, contributing_tags, TYPE_WEIGHTS)
+    print_playlist(playlist, f"{USERNAME_A} x {USERNAME_B}")
 
 # Create a line plot
 # x = date checkpoints
@@ -181,28 +187,17 @@ plt.show()
 # should do cleaning once and save results? should clean after collecting data?
 # move user CSVs to their own folder, save dataframes to its own folder
 
-# TODO: turn these into actual coding steps with details. what do they mean?
-# DONE PI3 (expected): Fetch weighted tags for each user's most-played songs and filter out non-genre tags
-# DONE PI4 (expected): Add artist-level tags as a fallback for songs with missing or very few tags, and exclude songs that still have no tags
-# SORT OF DONE PI5 (advanced): Analyze why songs fail to get tags (name mismatches, obscure tracks) and add a general cleaning step that fixes the common cases for any input history, and report tag coverage by % of plays for each user
 
-# TODO: experiment with these steps as actual coding steps. what libraries will build the appropriate vector? what do they look like ? (print them)
-# DONE PI1 (basic): Build a taste vector for each user from play-count-weighted tags
-# DONE PI2 (basic): Compute cosine similarity between two users and convert it to a percentage
-
-# TODO: NEXT STEPS (11/17)
-# 1. (DONE) integrate all 3 tag types into calculations
-# 2. PI4 (expected): Output the top shared tags and artists that drive AN INDIVIDUAL user's score -> how to seperate between users?
-# 3. # PI3 (expected): Add time decay so recent plays count more, and compute the vector at any chosen date
-# 4. PI5 (advanced): Weight each tag by how rare it is across songs, and each artist by how few listeners it has (shared niche taste counts for more than shared mainstream taste)
+# TODO: NEXT STEPS
+# 2. PI4 (expected): Output the top shared ARTISTS that drive AN INDIVIDUAL user's score?
+# 3. # PI3 (expected): Add time decay so recent plays count more
+# 4. PI5 (advanced): Weight each tag by how rare it is across songs
 # 5. Experiment with: 
 # euclidean/manhattan distance if absolute differences matter: sklearn.metrics.pairwise.euclidean_distances(X)[0, 1] (lower = more similar, so you’d convert it to a similarity yourself)
 # weighted jaccard (sum of min / sum of max per tag) if you want something that explicitly punishes value gaps and is bounded 0 to 1
 
-
-#notes: 
-# Traceback (most recent call last):
-#   File "C:\Users\fluffyponyy\Documents\UVic\CSC 475\csc-475-music-compatibility\lastfm-api.py", line 270, in <module>
-#   File "C:\Users\fluffyponyy\Documents\UVic\CSC 475\csc-475-music-compatibility\lastfm-api.py", line 129, in create_user_dataframe
-#     gotTrackTags = True
-# sqlite3.IntegrityError: NOT NULL constraint failed: TRACK.AlbumName
+# (DONE) PI1 (basic): Compute the score at daily intervals and plot it over time for any custom date range
+# (ONLY FOR REPORT) PI2 (basic): Compare the overall score with Last.fm's compatibility percentage for a small set of user pairs
+# PI3 (expected): Test whether first-half similarity predicts second-half listening overlap (note: the time period selected should be relatively small to account for taste potentially changing over the long term)
+# PI4 (advanced): Break each compatibility score down into per-artist contributions, and use the breakdown to identify which artists are most significant to the pair's compatibility
+# PI5 (advanced): Generate a 20-song playlist from the two users' histories that best fits both taste vectors
