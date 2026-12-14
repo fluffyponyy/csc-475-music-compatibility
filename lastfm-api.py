@@ -5,11 +5,10 @@ from process_data import print_compatibility_and_top_tags, get_top_tags, get_top
 
 import matplotlib.pyplot as plt
 import datetime
-import pandas as pd
 import sys
 
 USERNAME_A = "fluffyponyy"
-USERNAME_B = "mashcake"
+USERNAME_B = "devanasson"
 
 # CSV files from https://benjaminbenben.com/lastfm-to-csv/
 
@@ -22,66 +21,69 @@ OVER_TIME = False # true: graph of the score at each FREQUENCY checkpoint (CUMUL
 CUMULATIVE = False # if set to true: each checkpoint's score will include the data from the previous checkpoint as well
 FREQUENCY = "weekly" # options: monthly, weekly, daily
 
-user_a_df, user_b_df = create_both_dataframes(USERNAME_A, USERNAME_B, convert_2_date(DATE_START_STR), convert_2_date(DATE_END_STR))
+TRACK_FILTER = "playcount>3"
 
-
-# ---------- config ----------
-# the 2 "top tracks" techniques from your comments, add more by adding a lambda
 FILTERS = {
     "playcount>0": lambda df: df[df['playcount'] > 0],
     "playcount>1": lambda df: df[df['playcount'] > 1],
     "playcount>2": lambda df: df[df['playcount'] > 2],
     "playcount>3": lambda df: df[df['playcount'] > 3],
     "top_25pct": lambda df: get_top_percentile(df, 0.25),
+    "top_50pct": lambda df: get_top_percentile(df, 0.50),
 }
-TRACK_FILTER = "playcount>3"
 
 TAG_TYPES = ["album", "track", "artist"]
 TYPE_WEIGHTS = {"artist": 1.0, "album": 0.5, "track": 0.15}
 
 # each entry = one compatibility score
-# weights=None -> all tag types lumped together equally, otherwise weighted per type
 METHODS = {
     "unweighted":                {"weights": None,         "popularity": False},
     "weighted":                  {"weights": TYPE_WEIGHTS, "popularity": False},
     "weighted, popularity":      {"weights": TYPE_WEIGHTS, "popularity": True},
 }
 
-# ---------- helpers ----------
+'''
+Apply globally selected filter to playcount column of a user's dataframe
+'''
 def filter_tracks(df):
     df = df.sort_values("playcount", ascending=False)
     return FILTERS[TRACK_FILTER](df)
 
+'''
+Return dictionary, only of cleaned user track/album/artist tags
+'''
 def get_user_tags(df):
     return {t: clean_tags(df, f"{t}_tags") for t in TAG_TYPES}
 
-def build_tag_dict(df, tags, weights=None, popularity=None):
-    # popularity = (lowest, highest) or None
-    listeners = df['artist_listeners'].tolist()   # per row, same order as the tag lists
+'''
+Creates a dictionary of (tag:score) key-value pairs
+Takes optional weight argument to weight each type of tag differently
+Errors if passed tag dictionary does not have any tags for any type
+'''
+def build_tag_dict(df, tags, weights=None):
+    listeners = df['artist_listeners'].tolist().reverse()   # only usage of df is to extract listeners column
 
-    def top(tag_list, listener_list, weight):
-        if popularity is None: return get_top_tags(tag_list, weight=weight)
-        return get_top_tags(tag_list, *popularity, weight, listener_list)
-
-    if weights is None:
+    if weights is None: # proceed to unweighted calculations
         length = 0
         for t in TAG_TYPES:
             length+=len(tags[t]) 
         if length == 0:
-            print("ERROR NO TAGS")
+            print("ERROR NO TAGS") # will print if no artist/track/album tags found
             return
-        all_tags = tags[TAG_TYPES[0]]
-        for t in TAG_TYPES[1:]: all_tags = all_tags + tags[t]
-        return top(all_tags, listeners * len(TAG_TYPES), 1.0)
+        all_tags = tags[TAG_TYPES[0]] # define variable
+        for t in TAG_TYPES[1:]: all_tags = all_tags + tags[t] # concatenate all the tags for each type of item
+        return get_top_tags(all_tags, listeners=listeners) # make a dictionary of unique tags, sorted from highest to lowest overall weighted score
 
+    # proceed to weighted calculations
     combined = {}
-    for t, w in weights.items():
-        for tag, v in top(tags[t], listeners, w).items():
-            combined[tag] = combined.get(tag, 0) + v
+    for t, w in weights.items(): # dictionary of tagtype:weightvalue
+        for tag, v in get_top_tags(tags[t], listeners=listeners, weight=w).items(): # get weighted score dictionary
+            combined[tag] = combined.get(tag, 0) + v # sum same tag's weighted score across tag types
     return dict(sorted(combined.items(), key=lambda kv: kv[1], reverse=True))
 
 
-# ---------- run ----------
+user_a_df, user_b_df = create_both_dataframes(USERNAME_A, USERNAME_B, convert_2_date(DATE_START_STR), convert_2_date(DATE_END_STR))
+
 all_results = []
 end_dates = []
 start_date = convert_2_date(DATE_START_STR)
@@ -92,7 +94,7 @@ date_constant = datetime.timedelta(7) # default to weekly
 if FREQUENCY == "daily":
     date_constant = datetime.timedelta(1)
 elif FREQUENCY == "monthly":
-    date_constant = datetime.timedelta(30) #TODO: proper per-month like june etc
+    date_constant = datetime.timedelta(30)
 
 if not OVER_TIME:
     date_constant = convert_2_date(DATE_END_STR) - start_date   # one window = the whole period
@@ -102,6 +104,7 @@ if convert_2_date(DATE_END_STR) - prev_date < date_constant:
     raise ValueError(f"{FREQUENCY} frequency needs a date range of at least {date_constant} day(s)")
 current_date = prev_date + date_constant
 
+# loop only executes once if set to !OVER_TIME
 while prev_date < convert_2_date(DATE_END_STR):
     if CUMULATIVE:
         start_date = start_date
@@ -129,42 +132,36 @@ while prev_date < convert_2_date(DATE_END_STR):
     a_tags = get_user_tags(a_top)
     b_tags = get_user_tags(b_top)
 
-    # lowest / highest listeners between BOTH users' artists
-    lowest  = min(a_top['artist_listeners'].min(), b_top['artist_listeners'].min())
-    highest = max(a_top['artist_listeners'].max(), b_top['artist_listeners'].max())
-
     results = {}
     for name, m in METHODS.items():
-        pop = (lowest, highest) if m["popularity"] else None
-        a_dict = build_tag_dict(a_top, a_tags, m["weights"], pop)
-        b_dict = build_tag_dict(b_top, b_tags, m["weights"], pop)
+        a_dict = build_tag_dict(a_top, a_tags, m["weights"])
+        b_dict = build_tag_dict(b_top, b_tags, m["weights"])
 
         if not a_dict or not b_dict:
             results = None
             break
 
-        print(name)
         results[name], contributing_tags = print_compatibility_and_top_tags(a_dict, b_dict)
     
     if results is None:
-        print(f"skipping window ending {end_dates[-1]}: no tags", file=sys.stderr)
+        print(f"skipping window ending {end_dates[-1]}: no tags")
         end_dates.pop()
         continue
     all_results.append(results)
+
 if not OVER_TIME:
     if not all_results: sys.exit("nothing left in that period after filtering")
-    a_dict = build_tag_dict(a_top_dict, a_tags, TYPE_WEIGHTS, None)
-    b_dict = build_tag_dict(b_top_dict, b_tags, TYPE_WEIGHTS, None)
+    a_dict = build_tag_dict(a_top_dict, a_tags, TYPE_WEIGHTS) # default to weighted w/o popularity for single-score setting
+    b_dict = build_tag_dict(b_top_dict, b_tags, TYPE_WEIGHTS)
     score, shared = print_compatibility_and_top_tags(a_dict, b_dict)
-    print("shared tags:", shared)
-    playlist = create_playlist(a_top_dict.copy(), b_top_dict.copy(), shared, TYPE_WEIGHTS)
+    playlist = create_playlist(a_top_dict.copy(), b_top_dict.copy(), shared, TYPE_WEIGHTS) # 
     print_playlist(playlist, f"{USERNAME_A} x {USERNAME_B} (score {score:.3f})")
-    sys.exit()
+    sys.exit() # do not plot
 
 # Create a line plot
 # x = date checkpoints
-# y = caculated 
-# seperate lines: different types of compatibility measuring methods
+# y = caculated compatibility score
+# seperate lines: different types of playcount filters
 for name in METHODS:
     plt.plot(end_dates, [r[name] for r in all_results], label=name, linestyle='--', marker='o')
 plt.title('Compatibility Over Time - ' + USERNAME_A + " and " + USERNAME_B)
@@ -173,18 +170,5 @@ plt.ylabel('compatibility score')
 plt.legend()
 plt.grid(True)
 plt.xticks(end_dates)
-plt.gcf().autofmt_xdate()   # tilts the date labels so they don't overlap
+plt.gcf().autofmt_xdate()   # tilts the date labels
 plt.show()
-
-
-# TODO: NEXT STEPS
-# 2. PI4 (expected): Output the top shared ARTISTS that drive AN INDIVIDUAL user's score?
-# 3. # PI3 (expected): Add time decay so recent plays count more
-# 4. PI5 (advanced): Weight each tag by how rare it is across songs
-# 5. Experiment with: 
-# euclidean/manhattan distance if absolute differences matter: sklearn.metrics.pairwise.euclidean_distances(X)[0, 1] (lower = more similar, so you’d convert it to a similarity yourself)
-# weighted jaccard (sum of min / sum of max per tag) if you want something that explicitly punishes value gaps and is bounded 0 to 1
-
-# (ONLY FOR REPORT/presentation?) PI2 (basic): Compare the overall score with Last.fm's compatibility percentage for a small set of user pairs
-# PI3 (expected): Test whether first-half similarity predicts second-half listening overlap (note: the time period selected should be relatively small to account for taste potentially changing over the long term)
-# PI4 (advanced): Break each compatibility score down into per-artist contributions, and use the breakdown to identify which artists are most significant to the pair's compatibility
