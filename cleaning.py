@@ -10,7 +10,8 @@ bad_tags = ["album", "albums", "best", "great", "greatest", "worst",
             "topcd", "cool", "fire", "good", "recommended", "recommend", "gngngngngngngngngngngn", "tiktok", "approved",
             "autotagged", "mytopsongs", "top", "to listen", "damned good", "saw them live", "my top songs", "i love this",
             "my collection", "cd collection", "mycollection", "cdcollection", "amazazing", "favourites", "favorites", "ilikethis",
-            "i like this", "oooh", "ily", "mistagged", "<3", "guilty pleasure", "guilty pleasures", "guiltypleasure", "guiltypleasures"]
+            "i like this", "oooh", "ily", "mistagged", "<3", "guilty pleasure", "guilty pleasures", "guiltypleasure", "guiltypleasures",
+            "musicvideo"]
 
 '''
 Turns a string representing a dictionary into an actual dictionary
@@ -36,11 +37,9 @@ def clean_tags(user_dataframe, tag_column_name):
 
             # match any numbers
             if bool(re.fullmatch(r'\d+', tag)):
-                print(f"removing tag {tag}")
                 continue
             words = tag.split()
             if len(words) > 3:
-                print(f"removing tag {tag}")
                 continue
 
             # ignore spaces and hyphens and '/'
@@ -49,7 +48,6 @@ def clean_tags(user_dataframe, tag_column_name):
             tag = tag.replace("/", "")
 
             if any(t in bad_tags for t in words):
-                print(f"removing tag {tag}")
                 continue
 
             pair["name"] = tag
