@@ -224,7 +224,6 @@ def create_user_dataframe(user_tracks, user_dataframe, user, DATE_START, DATE_EN
 
     path = df_path(user, DATE_START, DATE_END)
     if path.exists():
-        print("user csv already exists")
         return load_user_dataframe(path)
 
     # connect to sqlite3 database
