@@ -11,34 +11,36 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-import sys, time
-
-# top of file
-API_CALLS = 0
-
 API_KEY = os.getenv('KEY')
 USER_AGENT = os.getenv('USERNAME')
 
 # number of seconds between api calls
 RATE_LIMIT = 0.2
 
+# reuse the same session
 session = requests.Session()
 
+'''
+Creates and returns path for user dataframe for a certain date range. 
+'''
 def df_path(user, date_start, date_end):
     name = f'{user}-dataframe-{date_start}-{date_end}.pkl'.replace(" ", "").replace(":", "_")
     return Path("dataframes") / name
 
+'''
+Opens user dataframe from pickle.
+'''
 def load_user_dataframe(path):
     return pd.read_pickle(path)
 
 '''
-DOCSTRING!!
+Convert the Last.FM listening history CSV timestamps into datetime objects.
 '''
 def convert_2_date(timestamp: str):
     return datetime.strptime(timestamp, "%d %b %Y, %H:%M")
 
 '''
-DOCSTRING!!
+Used for printting JSON objects (debugging).
 '''
 def jprint(obj):
     # create a formatted string of the Python JSON object
@@ -46,7 +48,7 @@ def jprint(obj):
     print(text)
 
 '''
-DOCSTRING!!
+Sends a payload along with the global API key to Last.FM's API and returns a response.
 '''
 def lastfm_get(payload):
     # define headers and URL
@@ -60,6 +62,9 @@ def lastfm_get(payload):
     response = session.get(url, headers=headers, params=payload)
     return response
 
+'''
+Creates and sends payload; prints errors in case of JSON failure or request failure.
+'''
 def lastfm_tag_request(tag_type, method, item):
     params = {
         'method': f'{tag_type}.{method}',
@@ -68,8 +73,6 @@ def lastfm_tag_request(tag_type, method, item):
     }
     if tag_type != "artist": params[tag_type] = item[tag_type]
     r = lastfm_get(params)
-    global API_CALLS
-    API_CALLS += 1
     time.sleep(RATE_LIMIT)
 
     try:
@@ -85,6 +88,10 @@ def lastfm_tag_request(tag_type, method, item):
 
     return j
 
+'''
+Opens and parses the listening history CSVs.
+Creates empty dataframes for two users and returns filled dataframes of tracks, with tags and playcount.
+'''
 def create_both_dataframes(user_a, user_b, start, end):
     # get usera track file
     username_a_tracks= pd.read_csv(f'users/{user_a}.csv')
@@ -97,7 +104,6 @@ def create_both_dataframes(user_a, user_b, start, end):
     # The user dataframe we are going to use for vector calculations later; all tracks are expected to be UNIQUE & timestamps are from most recent play -> end of date
     user_a_tracks_with_counter = pd.DataFrame(columns=['artist', 'album', 'track', 'timestamps', 'playcount', 'artist_tags', 'album_tags', 'track_tags', 'artist_playcount', 'artist_listeners'])
     user_b_tracks_with_counter = pd.DataFrame(columns=['artist', 'album', 'track', 'timestamps', 'playcount', 'artist_tags', 'album_tags', 'track_tags', 'artist_playcount', 'artist_listeners'])
-
     
     user_a_df = create_user_dataframe(username_a_tracks, user_a_tracks_with_counter, user_a, start, end)
     user_b_df = create_user_dataframe(username_b_tracks, user_b_tracks_with_counter, user_b, start, end)
@@ -105,14 +111,14 @@ def create_both_dataframes(user_a, user_b, start, end):
     return user_a_df, user_b_df
 
 '''
-DOCSTRING!!
+From Last.FM API's JSON response, extract the list of top tags.
 '''
 def parse_tags(j):
     tag_list = j['toptags']['tag']
     return (str(tag_list),) if len(tag_list) > 0 else None
 
 '''
-DOCSTRING!!
+From Last.FM API's JSON response, extract an artist's listener count. 
 '''
 def parse_pop(j):
     stats = j['artist']['stats']
@@ -159,15 +165,19 @@ TAG_INFO = {
     },
 }
 
-'''
-DOCSTRING!!
-'''
+
 CACHE = {}
 
+'''
+Ensure a CSV row is not empty.
+'''
 def clean(v):
     return "na" if v is None or (isinstance(v, float) and v != v) else v
 
-def got_tags(tag_type, item, cursor, sqliteConnection):
+'''
+Acquire tags, if they exist, for a given CSV row for a given desired tag_type (track/album/artist).
+'''
+def got_tags(tag_type, item, cursor):
     info = TAG_INFO[tag_type]
     gotTags = False
 
@@ -196,19 +206,19 @@ def got_tags(tag_type, item, cursor, sqliteConnection):
             cursor.execute(info["insert"], (*ids, "na"))
 
     elif found[0][info["col"]] == "na":
-        #print("already searched in a previous iteration and has no tags. skippin.")
         gotTags = False #do not change val
 
     else:
-        #print("found in database! here are its tags")
-        # print(found[0][info["col"]])
+        #print("found in database!")
         gotTags = True
 
-    CACHE[key] = (found, gotTags)
+    CACHE[key] = (found, gotTags) # store in local cache for faster future parsing of the same item
     return CACHE[key]
 
 '''
-DOCSTRING!!
+Iterates over the relevant date and for each track in a user's listening history, queries the API or pulls from local database.
+Constructs one row per unique track that includes the track, album, and artist tags associated with it.
+Updates local database with queried information and saves user's dataframe to a pickle file.
 '''
 def create_user_dataframe(user_tracks, user_dataframe, user, DATE_START, DATE_END):
 
@@ -238,22 +248,22 @@ def create_user_dataframe(user_tracks, user_dataframe, user, DATE_START, DATE_EN
         ts = convert_2_date(item["timestamp"])   # parse once per row
 
         if ts > DATE_START and ts < DATE_END:
-            result = got_tags("track", item, cursor, sqliteConnection)
+            result = got_tags("track", item, cursor)
             if result is None: continue
             foundTrack, gotTrackTags = result
 
             # look for album tags in 100% of cases
-            result = got_tags("album", item, cursor, sqliteConnection)
+            result = got_tags("album", item, cursor)
             if result is None: continue
             foundAlbum, gotAlbumTags = result
 
             # look for artist tags in 100% of cases
-            result = got_tags("artist", item, cursor, sqliteConnection)
+            result = got_tags("artist", item, cursor)
             if result is None: continue
             foundArtist, gotArtistTags = result
 
             # look for already-saved artist popularity:
-            result = got_tags("pop", item, cursor, sqliteConnection)
+            result = got_tags("pop", item, cursor)
             if result is None: continue
             foundArtistPop, _ = result
             foundArtistPop = foundArtistPop[0][1:]
