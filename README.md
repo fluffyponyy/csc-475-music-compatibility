@@ -20,7 +20,7 @@ Example:
     CUMULATIVE = False                   
     FREQUENCY = "weekly"                 # options: monthly, weekly, daily
 
-    TRACK_FILTER = "playcount>3"         # options: playcount>0, playcount>1, playcount>2, playcount>3, top_25pct, top_50pct
+    TRACK_FILTER = "playcount3"         # options: playcount0, playcount1, playcount2, playcount3, top_25pct, top_50pct
 ```
 2. Run `lastfm-api.py`
 3. If successful, folder `outputs` should have been created containing a .txt of score results and potentially a graph image if graphing scores over time.
