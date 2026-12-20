@@ -1,0 +1,706 @@
+ERROR: album request failed (Album not found) on album nan  by WHEN YOUR LOVE LIFE BECOMES YOUR BUSINESS; skipping track Final Thoughts entirely
+ERROR: album request failed (Album not found) on album nan  by Drew Gooden; skipping track Forcing Danny Gonzalez to watch an insane movie entirely
+ERROR: track request failed (Track not found) on album Die Lit  by Playboi Carti; skipping track Long Time - Intro entirely
+ERROR: album request failed (Album not found) on album nan  by Localfonts; skipping track Import JPG image in FontForge and autotrace it to a glyph entirely
+ERROR: track request failed (Track not found) on album Symphony  by Stefanie Kloss; skipping track Symphony entirely
+ERROR: track request failed (Track not found) on album February  by Rosemary Fairweather; skipping track February entirely
+ERROR: album request failed (Album not found) on album nan  by gupi; skipping track Thos Moser entirely
+ERROR: track request failed (Track not found) on album Память 14-18  by Vspak; skipping track бегу к тебе entirely
+ERROR: album request failed (Album not found) on album nan  by nyan.mp3 - Topic; skipping track Почему котикам компьютеры не нравятся - Single entirely
+ERROR: album request failed (Album not found) on album nan  by Porter Robinson; skipping track Cheerleader entirely
+ERROR: album request failed (Album not found) on album nan  by Lida; skipping track секс entirely
+ERROR: album request failed (Album not found) on album nan  by Midori; skipping track yukikosan entirely
+ERROR: album request failed (Album not found) on album nan  by 100 gecs; skipping track money machine entirely
+ERROR: album request failed (Album not found) on album nan  by Lemon Demon; skipping track Touch-Tone Telephone entirely
+ERROR: album request failed (Album not found) on album nan  by Alphabet War; skipping track Greenland entirely
+ERROR: album request failed (Album not found) on album The Service Of Venus And Mars: Music for the Knights of the Garter, 1340-1440  by Pycard; skipping track Gloria entirely
+ERROR: album request failed (Album not found) on album nan  by Mischief Brew; skipping track goodbye under god entirely
+ERROR: album request failed (Album not found) on album nan  by Bring Me the Horizon; skipping track Chasing Rainbows entirely
+ERROR: track request failed (Track not found) on album More Than You Know  by Axwell /\ Ingrosso; skipping track More Than You Know entirely
+ERROR: album request failed (Album not found) on album nan  by Imagine Dragons; skipping track 30 Lives entirely
+ERROR: album request failed (Album not found) on album nan  by Manderley; skipping track Miss Copper entirely
+ERROR: album request failed (Album not found) on album nan  by Elton John; skipping track Bennie And The Jets - Remastered 2014 entirely
+ERROR: album request failed (Album not found) on album nan  by The Mountain Goats; skipping track Carmen Cicero entirely
+ERROR: album request failed (Album not found) on album /\/\ /\ Y /\ (Deluxe Edition)  by M.I.A.; skipping track Tell Me Why entirely
+ERROR: album request failed (Album not found) on album nan  by Tyler Joseph; skipping track O Come, O Come, Emmanuel entirely
+ERROR: album request failed (Album not found) on album nan  by AJR; skipping track The Big Goodbye entirely
+ERROR: album request failed (Album not found) on album nan  by I Saw Your Shadow; skipping track FOG/NOTHING LEFT entirely
+ERROR: album request failed (Album not found) on album An American Christmas: Shapenote Carols from New England & Appalachia  by Georg Friedrich Händel; skipping track Joy to the World entirely
+ERROR: album request failed (Album not found) on album nan  by Age Of The Fifth Sun; skipping track Friendly Fire (Single) entirely
+ERROR: album request failed (Album not found) on album nan  by Saskatchewan Roughriders; skipping track Rider Pride entirely
+ERROR: album request failed (Album not found) on album Virgil Thomson: Shape-Note Hymn Arrangements  by Virgil Thomson; skipping track When Gabriel’s Awful Trump Shall Sound entirely
+ERROR: album request failed (Album not found) on album Remembrance Day  by Williams; skipping track Hymn To The Fallen entirely
+ERROR: album request failed (Album not found) on album Remembrance Day  by John Perkins; skipping track Remembrance Day entirely
+ERROR: album request failed (Album not found) on album Remembrance Day  by Myddleton; skipping track Boys Of The Old Brigade entirely
+=== method: unweighted ===
+= 2024-03-31 00:00:00 to 2024-04-30 00:00:00 =
+Similarity score: 31.93%
+Top 10 tags between two users: 
+['rock', 'indierock', 'indie', 'canadian', 'pop', 'folk', 'alternative', 'alternativerock', 'electronic', 'rap']
+
+
+=== method: weighted ===
+= 2024-03-31 00:00:00 to 2024-04-30 00:00:00 =
+Similarity score: 26.23%
+Top 10 tags between two users: 
+['rock', 'indierock', 'canadian', 'indie', 'folk', 'alternative', 'electronic', 'pop', 'alternativerock', 'rap']
+
+
+=== method: weighted, popularity ===
+= 2024-03-31 00:00:00 to 2024-04-30 00:00:00 =
+Similarity score: 26.23%
+Top 10 tags between two users: 
+['rock', 'indierock', 'canadian', 'indie', 'folk', 'alternative', 'electronic', 'pop', 'alternativerock', 'rap']
+
+
+=== method: unweighted ===
+= 2024-04-30 00:00:00 to 2024-05-30 00:00:00 =
+Similarity score: 19.96%
+Top 10 tags between two users: 
+['indierock', 'indie', 'rock', 'poppunk', 'hiphop', 'pop', 'folk', 'alternative', 'rap', 'alternativerock']
+
+
+=== method: weighted ===
+= 2024-04-30 00:00:00 to 2024-05-30 00:00:00 =
+Similarity score: 16.39%
+Top 10 tags between two users: 
+['indierock', 'indie', 'rock', 'hiphop', 'poppunk', 'rap', 'pop', 'folk', 'alternative', 'alternativerock']
+
+
+=== method: weighted, popularity ===
+= 2024-04-30 00:00:00 to 2024-05-30 00:00:00 =
+Similarity score: 16.39%
+Top 10 tags between two users: 
+['indierock', 'indie', 'rock', 'hiphop', 'poppunk', 'rap', 'pop', 'folk', 'alternative', 'alternativerock']
+
+
+=== method: unweighted ===
+= 2024-05-30 00:00:00 to 2024-06-29 00:00:00 =
+Similarity score: 23.18%
+Top 10 tags between two users: 
+['rock', 'indie', 'alternativerock', 'indierock', 'alternative', 'folk', 'singersongwriter', 'canadian', 'hiphop', 'poppunk']
+
+
+=== method: weighted ===
+= 2024-05-30 00:00:00 to 2024-06-29 00:00:00 =
+Similarity score: 19.16%
+Top 10 tags between two users: 
+['indie', 'rock', 'indierock', 'alternativerock', 'alternative', 'folk', 'singersongwriter', 'canadian', 'hiphop', 'hardrock']
+
+
+=== method: weighted, popularity ===
+= 2024-05-30 00:00:00 to 2024-06-29 00:00:00 =
+Similarity score: 19.16%
+Top 10 tags between two users: 
+['indie', 'rock', 'indierock', 'alternativerock', 'alternative', 'folk', 'singersongwriter', 'canadian', 'hiphop', 'hardrock']
+
+
+=== method: unweighted ===
+= 2024-06-29 00:00:00 to 2024-07-29 00:00:00 =
+Similarity score: 46.98%
+Top 10 tags between two users: 
+['alternative', 'electronic', 'rap', 'indierock', 'indiepop', 'rock', 'indie', 'alternativerock', 'singersongwriter', 'pop']
+
+
+=== method: weighted ===
+= 2024-06-29 00:00:00 to 2024-07-29 00:00:00 =
+Similarity score: 42.07%
+Top 10 tags between two users: 
+['electronic', 'alternative', 'rap', 'indierock', 'indie', 'indiepop', 'singersongwriter', 'rock', 'alternativerock', 'pop']
+
+
+=== method: weighted, popularity ===
+= 2024-06-29 00:00:00 to 2024-07-29 00:00:00 =
+Similarity score: 42.07%
+Top 10 tags between two users: 
+['electronic', 'alternative', 'rap', 'indierock', 'indie', 'indiepop', 'singersongwriter', 'rock', 'alternativerock', 'pop']
+
+
+=== method: unweighted ===
+= 2024-07-29 00:00:00 to 2024-08-28 00:00:00 =
+Similarity score: 34.69%
+Top 10 tags between two users: 
+['alternative', 'electronic', 'rock', 'indie', 'indierock', 'folk', 'alternativerock', 'progressiverock', 'singersongwriter', 'ambient']
+
+
+=== method: weighted ===
+= 2024-07-29 00:00:00 to 2024-08-28 00:00:00 =
+Similarity score: 34.25%
+Top 10 tags between two users: 
+['electronic', 'alternative', 'rock', 'indie', 'folk', 'indierock', 'alternativerock', 'progressiverock', 'singersongwriter', 'ambient']
+
+
+=== method: weighted, popularity ===
+= 2024-07-29 00:00:00 to 2024-08-28 00:00:00 =
+Similarity score: 34.25%
+Top 10 tags between two users: 
+['electronic', 'alternative', 'rock', 'indie', 'folk', 'indierock', 'alternativerock', 'progressiverock', 'singersongwriter', 'ambient']
+
+
+=== method: unweighted ===
+= 2024-08-28 00:00:00 to 2024-09-27 00:00:00 =
+Similarity score: 46.18%
+Top 10 tags between two users: 
+['indierock', 'indie', 'rock', 'alternative', 'electronic', 'pop', 'singersongwriter', 'folk', 'alternativerock', 'ambient']
+
+
+=== method: weighted ===
+= 2024-08-28 00:00:00 to 2024-09-27 00:00:00 =
+Similarity score: 41.19%
+Top 10 tags between two users: 
+['indie', 'indierock', 'electronic', 'rock', 'alternative', 'folk', 'singersongwriter', 'pop', 'ambient', 'alternativerock']
+
+
+=== method: weighted, popularity ===
+= 2024-08-28 00:00:00 to 2024-09-27 00:00:00 =
+Similarity score: 41.19%
+Top 10 tags between two users: 
+['indie', 'indierock', 'electronic', 'rock', 'alternative', 'folk', 'singersongwriter', 'pop', 'ambient', 'alternativerock']
+
+
+=== method: unweighted ===
+= 2024-09-27 00:00:00 to 2024-10-27 00:00:00 =
+Similarity score: 63.34%
+Top 10 tags between two users: 
+['indierock', 'indie', 'rock', 'electronic', 'experimental', 'alternativerock', 'folk', 'alternative', 'singersongwriter', 'indiepop']
+
+
+=== method: weighted ===
+= 2024-09-27 00:00:00 to 2024-10-27 00:00:00 =
+Similarity score: 60.16%
+Top 10 tags between two users: 
+['indierock', 'indie', 'rock', 'electronic', 'folk', 'experimental', 'alternativerock', 'alternative', 'singersongwriter', 'indiepop']
+
+
+=== method: weighted, popularity ===
+= 2024-09-27 00:00:00 to 2024-10-27 00:00:00 =
+Similarity score: 60.16%
+Top 10 tags between two users: 
+['indierock', 'indie', 'rock', 'electronic', 'folk', 'experimental', 'alternativerock', 'alternative', 'singersongwriter', 'indiepop']
+
+
+=== method: unweighted ===
+= 2024-10-27 00:00:00 to 2024-11-26 00:00:00 =
+Similarity score: 65.15%
+Top 10 tags between two users: 
+['indierock', 'indie', 'rock', 'alternative', 'alternativerock', 'electronic', 'folk', 'indiepop', 'singersongwriter', 'hiphop']
+
+
+=== method: weighted ===
+= 2024-10-27 00:00:00 to 2024-11-26 00:00:00 =
+Similarity score: 61.72%
+Top 10 tags between two users: 
+['indierock', 'indie', 'rock', 'alternative', 'folk', 'alternativerock', 'electronic', 'indiepop', 'hiphop', 'singersongwriter']
+
+
+=== method: weighted, popularity ===
+= 2024-10-27 00:00:00 to 2024-11-26 00:00:00 =
+Similarity score: 61.72%
+Top 10 tags between two users: 
+['indierock', 'indie', 'rock', 'alternative', 'folk', 'alternativerock', 'electronic', 'indiepop', 'hiphop', 'singersongwriter']
+
+
+=== method: unweighted ===
+= 2024-11-26 00:00:00 to 2024-12-26 00:00:00 =
+Similarity score: 37.52%
+Top 10 tags between two users: 
+['indierock', 'indie', 'rock', 'electronic', 'alternative', 'lofi', 'alternativerock', 'experimental', 'folk', 'indiepop']
+
+
+=== method: weighted ===
+= 2024-11-26 00:00:00 to 2024-12-26 00:00:00 =
+Similarity score: 40.23%
+Top 10 tags between two users: 
+['indie', 'indierock', 'rock', 'electronic', 'lofi', 'alternative', 'experimental', 'alternativerock', 'folk', 'rap']
+
+
+=== method: weighted, popularity ===
+= 2024-11-26 00:00:00 to 2024-12-26 00:00:00 =
+Similarity score: 40.23%
+Top 10 tags between two users: 
+['indie', 'indierock', 'rock', 'electronic', 'lofi', 'alternative', 'experimental', 'alternativerock', 'folk', 'rap']
+
+
+=== method: unweighted ===
+= 2024-12-26 00:00:00 to 2025-01-25 00:00:00 =
+Similarity score: 22.65%
+Top 10 tags between two users: 
+['indierock', 'rock', 'alternative', 'indie', 'alternativerock', 'lofi', 'postrock', 'hiphop', 'rap', 'canadian']
+
+
+=== method: weighted ===
+= 2024-12-26 00:00:00 to 2025-01-25 00:00:00 =
+Similarity score: 22.42%
+Top 10 tags between two users: 
+['indierock', 'indie', 'rock', 'alternative', 'alternativerock', 'lofi', 'hiphop', 'experimental', 'rap', 'canadian']
+
+
+=== method: weighted, popularity ===
+= 2024-12-26 00:00:00 to 2025-01-25 00:00:00 =
+Similarity score: 22.42%
+Top 10 tags between two users: 
+['indierock', 'indie', 'rock', 'alternative', 'alternativerock', 'lofi', 'hiphop', 'experimental', 'rap', 'canadian']
+
+
+=== method: unweighted ===
+= 2025-01-25 00:00:00 to 2025-02-24 00:00:00 =
+Similarity score: 29.33%
+Top 10 tags between two users: 
+['rock', 'indierock', 'indie', 'alternativerock', 'alternative', 'folk', 'punk', 'indiepop', 'experimental', 'singersongwriter']
+
+
+=== method: weighted ===
+= 2025-01-25 00:00:00 to 2025-02-24 00:00:00 =
+Similarity score: 25.56%
+Top 10 tags between two users: 
+['indie', 'rock', 'indierock', 'alternative', 'folk', 'alternativerock', 'punk', 'experimental', 'indiepop', 'canadian']
+
+
+=== method: weighted, popularity ===
+= 2025-01-25 00:00:00 to 2025-02-24 00:00:00 =
+Similarity score: 25.56%
+Top 10 tags between two users: 
+['indie', 'rock', 'indierock', 'alternative', 'folk', 'alternativerock', 'punk', 'experimental', 'indiepop', 'canadian']
+
+
+=== method: unweighted ===
+= 2025-02-24 00:00:00 to 2025-03-26 00:00:00 =
+Similarity score: 44.68%
+Top 10 tags between two users: 
+['indierock', 'indie', 'singersongwriter', 'folk', 'rock', 'alternative', 'lofi', 'alternativerock', 'emo', 'punkrock']
+
+
+=== method: weighted ===
+= 2025-02-24 00:00:00 to 2025-03-26 00:00:00 =
+Similarity score: 42.03%
+Top 10 tags between two users: 
+['indierock', 'indie', 'folk', 'singersongwriter', 'rock', 'lofi', 'alternative', 'emo', 'alternativerock', 'russian']
+
+
+=== method: weighted, popularity ===
+= 2025-02-24 00:00:00 to 2025-03-26 00:00:00 =
+Similarity score: 42.03%
+Top 10 tags between two users: 
+['indierock', 'indie', 'folk', 'singersongwriter', 'rock', 'lofi', 'alternative', 'emo', 'alternativerock', 'russian']
+
+
+=== method: unweighted ===
+= 2025-03-26 00:00:00 to 2025-04-25 00:00:00 =
+Similarity score: 17.04%
+Top 10 tags between two users: 
+['rock', 'indierock', 'folk', 'canadian', 'alternative', '90s', 'pop', 'indie', 'singersongwriter', 'lofi']
+
+
+=== method: weighted ===
+= 2025-03-26 00:00:00 to 2025-04-25 00:00:00 =
+Similarity score: 18.20%
+Top 10 tags between two users: 
+['indierock', 'rock', 'folk', 'canadian', 'alternative', 'indie', 'pop', '90s', 'singersongwriter', 'lofi']
+
+
+=== method: weighted, popularity ===
+= 2025-03-26 00:00:00 to 2025-04-25 00:00:00 =
+Similarity score: 18.20%
+Top 10 tags between two users: 
+['indierock', 'rock', 'folk', 'canadian', 'alternative', 'indie', 'pop', '90s', 'singersongwriter', 'lofi']
+
+
+=== method: unweighted ===
+= 2025-04-25 00:00:00 to 2025-05-25 00:00:00 =
+Similarity score: 32.69%
+Top 10 tags between two users: 
+['rock', 'folk', 'singersongwriter', 'alternative', 'alternativerock', 'pop', 'indie', 'posthardcore', 'indierock', 'psychedelicrock']
+
+
+=== method: weighted ===
+= 2025-04-25 00:00:00 to 2025-05-25 00:00:00 =
+Similarity score: 32.71%
+Top 10 tags between two users: 
+['rock', 'folk', 'singersongwriter', 'alternative', 'pop', 'indie', 'alternativerock', 'posthardcore', 'indierock', 'psychedelicrock']
+
+
+=== method: weighted, popularity ===
+= 2025-04-25 00:00:00 to 2025-05-25 00:00:00 =
+Similarity score: 32.71%
+Top 10 tags between two users: 
+['rock', 'folk', 'singersongwriter', 'alternative', 'pop', 'indie', 'alternativerock', 'posthardcore', 'indierock', 'psychedelicrock']
+
+
+=== method: unweighted ===
+= 2025-05-25 00:00:00 to 2025-06-24 00:00:00 =
+Similarity score: 36.24%
+Top 10 tags between two users: 
+['rock', 'indie', 'alternative', 'indierock', 'alternativerock', 'folk', 'electronic', 'pop', 'canadian', 'indiepop']
+
+
+=== method: weighted ===
+= 2025-05-25 00:00:00 to 2025-06-24 00:00:00 =
+Similarity score: 32.73%
+Top 10 tags between two users: 
+['rock', 'indie', 'indierock', 'alternative', 'alternativerock', 'electronic', 'folk', 'pop', 'canadian', 'emo']
+
+
+=== method: weighted, popularity ===
+= 2025-05-25 00:00:00 to 2025-06-24 00:00:00 =
+Similarity score: 32.73%
+Top 10 tags between two users: 
+['rock', 'indie', 'indierock', 'alternative', 'alternativerock', 'electronic', 'folk', 'pop', 'canadian', 'emo']
+
+
+=== method: unweighted ===
+= 2025-06-24 00:00:00 to 2025-07-24 00:00:00 =
+Similarity score: 40.52%
+Top 10 tags between two users: 
+['indie', 'rock', 'indierock', 'folk', 'alternative', 'posthardcore', 'singersongwriter', 'alternativerock', 'electronic', 'experimental']
+
+
+=== method: weighted ===
+= 2025-06-24 00:00:00 to 2025-07-24 00:00:00 =
+Similarity score: 37.33%
+Top 10 tags between two users: 
+['indie', 'rock', 'indierock', 'folk', 'posthardcore', 'alternative', 'singersongwriter', 'electronic', 'alternativerock', 'experimental']
+
+
+=== method: weighted, popularity ===
+= 2025-06-24 00:00:00 to 2025-07-24 00:00:00 =
+Similarity score: 37.33%
+Top 10 tags between two users: 
+['indie', 'rock', 'indierock', 'folk', 'posthardcore', 'alternative', 'singersongwriter', 'electronic', 'alternativerock', 'experimental']
+
+
+=== method: unweighted ===
+= 2025-07-24 00:00:00 to 2025-08-23 00:00:00 =
+Similarity score: 42.03%
+Top 10 tags between two users: 
+['indierock', 'indie', 'rock', 'alternativerock', 'alternative', 'posthardcore', 'folk', 'electronic', 'emo', 'singersongwriter']
+
+
+=== method: weighted ===
+= 2025-07-24 00:00:00 to 2025-08-23 00:00:00 =
+Similarity score: 37.81%
+Top 10 tags between two users: 
+['indierock', 'indie', 'rock', 'alternative', 'alternativerock', 'posthardcore', 'electronic', 'folk', 'emo', 'singersongwriter']
+
+
+=== method: weighted, popularity ===
+= 2025-07-24 00:00:00 to 2025-08-23 00:00:00 =
+Similarity score: 37.81%
+Top 10 tags between two users: 
+['indierock', 'indie', 'rock', 'alternative', 'alternativerock', 'posthardcore', 'electronic', 'folk', 'emo', 'singersongwriter']
+
+
+=== method: unweighted ===
+= 2025-08-23 00:00:00 to 2025-09-22 00:00:00 =
+Similarity score: 38.85%
+Top 10 tags between two users: 
+['indie', 'indierock', 'rock', 'folk', 'electronic', 'alternative', 'singersongwriter', 'alternativerock', 'pop', 'rap']
+
+
+=== method: weighted ===
+= 2025-08-23 00:00:00 to 2025-09-22 00:00:00 =
+Similarity score: 37.60%
+Top 10 tags between two users: 
+['indie', 'indierock', 'electronic', 'folk', 'rock', 'alternative', 'singersongwriter', 'rap', 'alternativerock', 'pop']
+
+
+=== method: weighted, popularity ===
+= 2025-08-23 00:00:00 to 2025-09-22 00:00:00 =
+Similarity score: 37.60%
+Top 10 tags between two users: 
+['indie', 'indierock', 'electronic', 'folk', 'rock', 'alternative', 'singersongwriter', 'rap', 'alternativerock', 'pop']
+
+
+=== method: unweighted ===
+= 2025-09-22 00:00:00 to 2025-10-22 00:00:00 =
+Similarity score: 57.19%
+Top 10 tags between two users: 
+['electronic', 'indie', 'alternative', 'rap', 'rock', 'indiepop', 'pop', 'indierock', 'alternativerock', 'hiphop']
+
+
+=== method: weighted ===
+= 2025-09-22 00:00:00 to 2025-10-22 00:00:00 =
+Similarity score: 51.95%
+Top 10 tags between two users: 
+['electronic', 'alternative', 'rap', 'indie', 'indiepop', 'indierock', 'pop', 'rock', 'hiphop', 'alternativerock']
+
+
+=== method: weighted, popularity ===
+= 2025-09-22 00:00:00 to 2025-10-22 00:00:00 =
+Similarity score: 51.95%
+Top 10 tags between two users: 
+['electronic', 'alternative', 'rap', 'indie', 'indiepop', 'indierock', 'pop', 'rock', 'hiphop', 'alternativerock']
+
+
+=== method: unweighted ===
+= 2025-10-22 00:00:00 to 2025-11-21 00:00:00 =
+Similarity score: 43.28%
+Top 10 tags between two users: 
+['indie', 'rock', 'indierock', 'alternative', 'electronic', 'alternativerock', 'rap', 'pop', 'hiphop', 'indiepop']
+
+
+=== method: weighted ===
+= 2025-10-22 00:00:00 to 2025-11-21 00:00:00 =
+Similarity score: 39.36%
+Top 10 tags between two users: 
+['indie', 'rock', 'indierock', 'alternative', 'electronic', 'rap', 'hiphop', 'alternativerock', 'canadian', 'pop']
+
+
+=== method: weighted, popularity ===
+= 2025-10-22 00:00:00 to 2025-11-21 00:00:00 =
+Similarity score: 39.36%
+Top 10 tags between two users: 
+['indie', 'rock', 'indierock', 'alternative', 'electronic', 'rap', 'hiphop', 'alternativerock', 'canadian', 'pop']
+
+
+=== method: unweighted ===
+= 2025-11-21 00:00:00 to 2025-12-21 00:00:00 =
+Similarity score: 69.15%
+Top 10 tags between two users: 
+['indierock', 'posthardcore', 'experimental', 'rock', 'indie', 'victoria', 'emo', 'alternativerock', 'electronic', 'alternative']
+
+
+=== method: weighted ===
+= 2025-11-21 00:00:00 to 2025-12-21 00:00:00 =
+Similarity score: 65.77%
+Top 10 tags between two users: 
+['indierock', 'posthardcore', 'experimental', 'rock', 'indie', 'victoria', 'emo', 'electronic', 'country', 'alternative']
+
+
+=== method: weighted, popularity ===
+= 2025-11-21 00:00:00 to 2025-12-21 00:00:00 =
+Similarity score: 65.77%
+Top 10 tags between two users: 
+['indierock', 'posthardcore', 'experimental', 'rock', 'indie', 'victoria', 'emo', 'electronic', 'country', 'alternative']
+
+
+=== method: unweighted ===
+= 2025-12-21 00:00:00 to 2026-01-20 00:00:00 =
+Similarity score: 28.52%
+Top 10 tags between two users: 
+['hiphop', 'rock', 'folk', 'indierock', 'indie', 'posthardcore', 'psychedelicrock', 'country', 'indiefolk', 'pop']
+
+
+=== method: weighted ===
+= 2025-12-21 00:00:00 to 2026-01-20 00:00:00 =
+Similarity score: 28.42%
+Top 10 tags between two users: 
+['hiphop', 'rock', 'folk', 'indierock', 'indie', 'country', 'posthardcore', 'singersongwriter', 'psychedelicrock', 'pop']
+
+
+=== method: weighted, popularity ===
+= 2025-12-21 00:00:00 to 2026-01-20 00:00:00 =
+Similarity score: 28.42%
+Top 10 tags between two users: 
+['hiphop', 'rock', 'folk', 'indierock', 'indie', 'country', 'posthardcore', 'singersongwriter', 'psychedelicrock', 'pop']
+
+
+=== method: unweighted ===
+= 2026-01-20 00:00:00 to 2026-02-19 00:00:00 =
+Similarity score: 32.61%
+Top 10 tags between two users: 
+['indierock', 'rock', 'indie', 'alternativerock', 'gabber', 'hiphop', 'electronic', 'pop', 'alternative', 'country']
+
+
+=== method: weighted ===
+= 2026-01-20 00:00:00 to 2026-02-19 00:00:00 =
+Similarity score: 29.36%
+Top 10 tags between two users: 
+['indierock', 'rock', 'indie', 'hiphop', 'electronic', 'gabber', 'alternativerock', 'country', 'pop', 'alternative']
+
+
+=== method: weighted, popularity ===
+= 2026-01-20 00:00:00 to 2026-02-19 00:00:00 =
+Similarity score: 29.36%
+Top 10 tags between two users: 
+['indierock', 'rock', 'indie', 'hiphop', 'electronic', 'gabber', 'alternativerock', 'country', 'pop', 'alternative']
+
+
+=== method: unweighted ===
+= 2026-02-19 00:00:00 to 2026-03-21 00:00:00 =
+Similarity score: 34.31%
+Top 10 tags between two users: 
+['indierock', 'indie', 'folk', 'electronic', 'alternative', 'rock', 'pop', 'canadian', 'alternativerock', 'country']
+
+
+=== method: weighted ===
+= 2026-02-19 00:00:00 to 2026-03-21 00:00:00 =
+Similarity score: 32.73%
+Top 10 tags between two users: 
+['indie', 'indierock', 'folk', 'electronic', 'alternative', 'canadian', 'rock', 'pop', 'trap', 'country']
+
+
+=== method: weighted, popularity ===
+= 2026-02-19 00:00:00 to 2026-03-21 00:00:00 =
+Similarity score: 32.73%
+Top 10 tags between two users: 
+['indie', 'indierock', 'folk', 'electronic', 'alternative', 'canadian', 'rock', 'pop', 'trap', 'country']
+
+
+=== method: unweighted ===
+= 2026-03-21 00:00:00 to 2026-04-20 00:00:00 =
+Similarity score: 33.47%
+Top 10 tags between two users: 
+['indierock', 'indie', 'pop', 'shoegaze', 'rock', 'electronic', 'singersongwriter', 'hiphop', 'indiepop', 'alternative']
+
+
+=== method: weighted ===
+= 2026-03-21 00:00:00 to 2026-04-20 00:00:00 =
+Similarity score: 29.02%
+Top 10 tags between two users: 
+['indierock', 'indie', 'shoegaze', 'pop', 'electronic', 'rock', 'hiphop', 'country', 'singersongwriter', 'indiepop']
+
+
+=== method: weighted, popularity ===
+= 2026-03-21 00:00:00 to 2026-04-20 00:00:00 =
+Similarity score: 29.02%
+Top 10 tags between two users: 
+['indierock', 'indie', 'shoegaze', 'pop', 'electronic', 'rock', 'hiphop', 'country', 'singersongwriter', 'indiepop']
+
+
+=== method: unweighted ===
+= 2026-04-20 00:00:00 to 2026-05-20 00:00:00 =
+Similarity score: 18.27%
+Top 10 tags between two users: 
+['indie', 'rock', 'indierock', 'pop', 'alternative', 'posthardcore', 'alternativerock', 'electronic', 'singersongwriter', 'indiepop']
+
+
+=== method: weighted ===
+= 2026-04-20 00:00:00 to 2026-05-20 00:00:00 =
+Similarity score: 16.18%
+Top 10 tags between two users: 
+['indie', 'rock', 'indierock', 'pop', 'alternative', 'electronic', 'singersongwriter', 'alternativerock', 'posthardcore', 'country']
+
+
+=== method: weighted, popularity ===
+= 2026-04-20 00:00:00 to 2026-05-20 00:00:00 =
+Similarity score: 16.18%
+Top 10 tags between two users: 
+['indie', 'rock', 'indierock', 'pop', 'alternative', 'electronic', 'singersongwriter', 'alternativerock', 'posthardcore', 'country']
+
+
+=== method: unweighted ===
+= 2026-05-20 00:00:00 to 2026-06-19 00:00:00 =
+Similarity score: 71.94%
+Top 10 tags between two users: 
+['posthardcore', 'indie', 'indierock', 'folk', 'rock', 'alternativerock', 'alternative', 'emo', 'singersongwriter', 'folkrock']
+
+
+=== method: weighted ===
+= 2026-05-20 00:00:00 to 2026-06-19 00:00:00 =
+Similarity score: 71.94%
+Top 10 tags between two users: 
+['indie', 'posthardcore', 'indierock', 'rock', 'folk', 'alternativerock', 'alternative', 'emo', 'singersongwriter', 'hiphop']
+
+
+=== method: weighted, popularity ===
+= 2026-05-20 00:00:00 to 2026-06-19 00:00:00 =
+Similarity score: 71.94%
+Top 10 tags between two users: 
+['indie', 'posthardcore', 'indierock', 'rock', 'folk', 'alternativerock', 'alternative', 'emo', 'singersongwriter', 'hiphop']
+
+
+=== method: unweighted ===
+= 2026-06-19 00:00:00 to 2026-07-19 00:00:00 =
+Similarity score: 15.57%
+Top 10 tags between two users: 
+['indierock', 'posthardcore', 'rock', 'indie', 'country', 'indiepop', 'pop', 'alternative', 'poprock', 'singersongwriter']
+
+
+=== method: weighted ===
+= 2026-06-19 00:00:00 to 2026-07-19 00:00:00 =
+Similarity score: 20.22%
+Top 10 tags between two users: 
+['indierock', 'posthardcore', 'indie', 'rock', 'country', 'indiepop', 'pop', 'alternative', 'singersongwriter', 'femalevocalists']
+
+
+=== method: weighted, popularity ===
+= 2026-06-19 00:00:00 to 2026-07-19 00:00:00 =
+Similarity score: 20.22%
+Top 10 tags between two users: 
+['indierock', 'posthardcore', 'indie', 'rock', 'country', 'indiepop', 'pop', 'alternative', 'singersongwriter', 'femalevocalists']
+
+
+=== method: unweighted ===
+= 2026-07-19 00:00:00 to 2026-08-18 00:00:00 =
+Similarity score: 50.82%
+Top 10 tags between two users: 
+['indierock', 'emo', 'indie', 'rock', 'posthardcore', 'postrock', 'canadian', 'hiphop', 'midwestemo', 'folkpunk']
+
+
+=== method: weighted ===
+= 2026-07-19 00:00:00 to 2026-08-18 00:00:00 =
+Similarity score: 54.00%
+Top 10 tags between two users: 
+['emo', 'indierock', 'indie', 'rock', 'posthardcore', 'postrock', 'canadian', 'electronic', 'hiphop', 'midwestemo']
+
+
+=== method: weighted, popularity ===
+= 2026-07-19 00:00:00 to 2026-08-18 00:00:00 =
+Similarity score: 54.00%
+Top 10 tags between two users: 
+['emo', 'indierock', 'indie', 'rock', 'posthardcore', 'postrock', 'canadian', 'electronic', 'hiphop', 'midwestemo']
+
+
+=== method: unweighted ===
+= 2026-08-18 00:00:00 to 2026-09-17 00:00:00 =
+Similarity score: 71.91%
+Top 10 tags between two users: 
+['indierock', 'indie', 'rock', 'pop', 'folk', 'posthardcore', 'electronic', 'country', 'alternative', 'singersongwriter']
+
+
+=== method: weighted ===
+= 2026-08-18 00:00:00 to 2026-09-17 00:00:00 =
+Similarity score: 73.36%
+Top 10 tags between two users: 
+['indierock', 'indie', 'pop', 'rock', 'folk', 'posthardcore', 'country', 'electronic', 'ukraine', 'singersongwriter']
+
+
+=== method: weighted, popularity ===
+= 2026-08-18 00:00:00 to 2026-09-17 00:00:00 =
+Similarity score: 73.36%
+Top 10 tags between two users: 
+['indierock', 'indie', 'pop', 'rock', 'folk', 'posthardcore', 'country', 'electronic', 'ukraine', 'singersongwriter']
+
+
+=== method: unweighted ===
+= 2026-09-17 00:00:00 to 2026-10-01 23:59:00 =
+Similarity score: 74.67%
+Top 10 tags between two users: 
+['indie', 'indierock', 'rock', 'posthardcore', 'pop', 'alternative', 'alternativerock', 'electronic', 'folk', 'emo']
+
+
+=== method: weighted ===
+= 2026-09-17 00:00:00 to 2026-10-01 23:59:00 =
+Similarity score: 72.66%
+Top 10 tags between two users: 
+['indie', 'indierock', 'rock', 'pop', 'posthardcore', 'alternative', 'electronic', 'alternativerock', 'folk', 'rap']
+
+
+=== method: weighted, popularity ===
+= 2026-09-17 00:00:00 to 2026-10-01 23:59:00 =
+Similarity score: 72.66%
+Top 10 tags between two users: 
+['indie', 'indierock', 'rock', 'pop', 'posthardcore', 'alternative', 'electronic', 'alternativerock', 'folk', 'rap']
+
+
+=== method: unweighted ===
+= 2026-10-01 23:59:00 to 2026-10-31 23:59:00 =
+Similarity score: 53.52%
+Top 10 tags between two users: 
+['rock', 'indierock', 'indie', 'alternativerock', 'alternative', 'rap', 'folk', 'metalcore', 'canadian', 'hiphop']
+
+
+=== method: weighted ===
+= 2026-10-01 23:59:00 to 2026-10-31 23:59:00 =
+Similarity score: 51.65%
+Top 10 tags between two users: 
+['rock', 'indierock', 'indie', 'alternative', 'folk', 'alternativerock', 'canadian', 'rap', 'metalcore', 'deathcore']
+
+
+=== method: weighted, popularity ===
+= 2026-10-01 23:59:00 to 2026-10-31 23:59:00 =
+Similarity score: 51.65%
+Top 10 tags between two users: 
+['rock', 'indierock', 'indie', 'alternative', 'folk', 'alternativerock', 'canadian', 'rap', 'metalcore', 'deathcore']
+
+

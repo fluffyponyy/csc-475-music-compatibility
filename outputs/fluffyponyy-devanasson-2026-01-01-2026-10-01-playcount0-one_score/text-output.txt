@@ -1,0 +1,90 @@
+=== method: unweighted ===
+= 2026-10-01 23:59:00 to 2027-07-02 23:58:00 =
+Similarity score: 76.54%
+Top 10 tags between two users: 
+['indie', 'indierock', 'rock', 'alternative', 'folk', 'electronic', 'pop', 'alternativerock', 'emo', 'hiphop']
+
+
+=== method: weighted ===
+= 2026-10-01 23:59:00 to 2027-07-02 23:58:00 =
+Similarity score: 73.05%
+Top 10 tags between two users: 
+['indie', 'indierock', 'rock', 'folk', 'alternative', 'electronic', 'pop', 'alternativerock', 'emo', 'hiphop']
+
+
+=== method: weighted, popularity ===
+= 2026-10-01 23:59:00 to 2027-07-02 23:58:00 =
+Similarity score: 62.16%
+Top 10 tags between two users: 
+['indierock', 'indie', 'folk', 'rock', 'electronic', 'canadian', 'emo', 'alternative', 'country', 'pop']
+
+
+Similarity score: 73.05%
+Top 10 tags between two users: 
+['indie', 'indierock', 'rock', 'folk', 'alternative', 'electronic', 'pop', 'alternativerock', 'emo', 'hiphop']
+
+======================================================================
+ fluffyponyy x devanasson (score 0.730)  (20 tracks)
+======================================================================
+ 1. Crossin' Fingers
+ by Kid Dakota  -  on So Pretty
+    plays: A 11, B 3
+ 2. I Will Follow You Into The Dark
+ by Death Cab for Cutie  -  on Plans
+    plays: A 3, B 23
+ 3. 405
+ by Death Cab for Cutie  -  on We Have the Facts and We're Voting Yes
+    plays: A 1, B 13
+ 4. Mr. Brightside
+ by The Killers  -  on Hot Fuss
+    plays: A 1, B 2
+ 5. Blood In Your Mouth
+ by Colour Revolt  -  on Colour Revolt
+    plays: A 1, B 45
+ 6. Mattresses Underwater
+ by Colour Revolt  -  on Colour Revolt
+    plays: A 1, B 19
+ 7. A New Family
+ by Colour Revolt  -  on Colour Revolt
+    plays: A 1, B 6
+ 8. Our Homes Are Graves
+ by Colour Revolt  -  on Colour Revolt
+    plays: A 1, B 5
+ 9. Change Your Face Or Change Your Name
+ by Colour Revolt  -  on Colour Revolt
+    plays: A 1, B 5
+10. Circus
+ by Colour Revolt  -  on Colour Revolt
+    plays: A 1, B 4
+11. New Slang - 2021 Remaster
+ by The Shins  -  on Oh, Inverted World (20th Anniversary Remaster)
+    plays: A 1, B 23
+12. Whatever It Takes
+ by Imagine Dragons  -  on Evolve
+    plays: A 2, B 1
+13. Softcore
+ by The Neighbourhood  -  on Hard to Imagine the Neighbourhood Ever Changing
+    plays: A 25, B 2
+14. Campus
+ by Vampire Weekend  -  on Vampire Weekend
+    plays: A 4, B 2
+15. M79
+ by Vampire Weekend  -  on Vampire Weekend
+    plays: A 1, B 1
+16. Mansard Roof
+ by Vampire Weekend  -  on Vampire Weekend
+    plays: A 1, B 1
+17. Oxford Comma
+ by Vampire Weekend  -  on Vampire Weekend
+    plays: A 1, B 1
+18. Cape Cod Kwassa Kwassa
+ by Vampire Weekend  -  on Vampire Weekend
+    plays: A 1, B 1
+19. A Little Death
+ by The Neighbourhood  -  on I Love You. (10th Anniversary Edition)
+    plays: A 1, B 1
+20. I Just Do
+ by Dear and the Headlights  -  on Small Steps, Heavy Hooves
+    plays: A 2, B 30
+======================================================================
+
